@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proyecto Final</title>
+    <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+    <script>
+      const posicionesCubo = [
+        "2 2 -5",
+        "33 35 -5",
+        "0 -7 60",
+        "67 -2 69",
+        "63 2 -5",
+        "33 3.3 3",
+      ];
+
+      const posicionesTextoCubo = [
+        "2 3 -5",
+        "33 37 -5",
+        "0 -5 60",
+        "67 0 69",
+        "63 4 -5",
+        "33 5.3 3",
+      ];
+
+      function modificarFigura(element) {
+        const cubo = document.querySelector("#cubo");
+      }
+    </script>
+  </head>
+  <body>
+    <a-scene cursor="rayOrigin: mouse;">
+      <a-sky color="#A2C8F2"></a-sky>
+      <a-camera position="0 1.6 0" wasd-controls="fly: true;"></a-camera>
+      <a-plane
+        rotation="-90 0 0"
+        width="100"
+        height="100"
+        color="#4a7c29"
+        position="0 0 0"
+      ></a-plane>
+      <a-light type="ambient" color="#ffffff" intensity="0.8"></a-light>
+      <a-light
+        type="directional"
+        position="-1 1 1"
+        intensity="0.5"
+        color="#ffffff"
+      ></a-light>
+      <a-entity
+        position="15 9 18"
+        text="value: Bienvenido al mueso de Sistemas Computacionales!; width: 10px; color: #4ccccc; align: center;"
+        id="cubo"
+      ></a-entity>
+      <a-box
+        onclick="modificarFigura(this)"
+        position="0 1.5 -6"
+        src=""
+        rotation="0 0 0"
+        color="#4ccccc"
+        width="1"
+        height="1"
+        depth="1"
+      ></a-box>
+    </a-scene>
+  </body>
+</html>
