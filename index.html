@@ -10,8 +10,37 @@
     </style>
     <script>
       /* ============================================================
+         DATOS DE TEMAS POR HABITACIÓN
+         ============================================================ */
+      var roomTopics = {
+        so: [
+          { title: 'KERNEL', info: 'El kernel es el núcleo del sistema operativo.\nGestiona los recursos del hardware: memoria, CPU\ny dispositivos. Actúa como puente entre el\nsoftware y el hardware. También administra procesos,\nllamadas al sistema y la planificación de tareas.', img: '#img-kernel' },
+          { title: 'MEMORIA RAM', info: 'La RAM (Random Access Memory) es una memoria\nvolátil que almacena temporalmente los datos de\nlos programas en ejecución. Es mucho más rápida\nque el almacenamiento permanente y el sistema\noperativo administra su asignación y liberación.', img: '#img-ram' },
+          { title: 'TERMINAL', info: 'La terminal es una interfaz de línea de comandos\n(CLI). Permite ejecutar programas, navegar entre\narchivos y administrar el sistema. Utiliza un\nintérprete de comandos, como Bash o Zsh, para\nprocesar las instrucciones del usuario.', img: '#img-terminal' },
+          { title: 'CPU', info: 'La CPU (Unidad Central de Procesamiento) ejecuta\nlas instrucciones de los programas. Su unidad\naritmético-lógica realiza operaciones y su unidad\nde control coordina el trabajo. Usa registros y\nmemoria caché para acceder rápidamente a los datos.', img: '#img-cpu' }
+        ],
+        web: [
+          { title: 'HTML', info: 'HTML (HyperText Markup Language) es el lenguaje\nde marcado que define la estructura de una página\nweb. Sus etiquetas organizan títulos, párrafos,\nimágenes, enlaces y secciones semánticas. Es la\nbase sobre la que se construye todo sitio web.', img: '#img-html' },
+          { title: 'CSS', info: 'CSS (Cascading Style Sheets) controla la apariencia\nde las páginas web. Define colores, tipografía,\nespaciado y diseños con Flexbox o Grid. También\npermite adaptar el contenido a distintos tamaños\nde pantalla mediante diseño responsivo.', img: '#img-css' },
+          { title: 'JAVASCRIPT', info: 'JavaScript es un lenguaje de programación que\nagrega interactividad a la web. Permite responder\na eventos, validar datos, crear animaciones y\ncomunicarse con servidores. Es una pieza esencial\nde las aplicaciones web modernas.', img: '#img-javascript' },
+          { title: 'MANIPULACIÓN DEL DOM', info: 'El DOM (Document Object Model) representa un\ndocumento HTML como un árbol de elementos. Con\nJavaScript se pueden consultar y modificar nodos,\ncambiar estilos, agregar contenido y responder\ndinámicamente a las acciones del usuario.', img: '#img-dom' }
+        ],
+        bd: [
+          { title: 'RELACIONES', info: 'Las relaciones conectan tablas mediante claves\nprimarias (PK) y foráneas (FK). Pueden ser de\nuno a uno, uno a muchos o muchos a muchos. Estas\nreglas evitan referencias inválidas y mantienen\nla integridad de los datos almacenados.', img: '#img-relaciones' },
+          { title: 'CONSULTAS SQL', info: 'SQL (Structured Query Language) permite consultar\ny modificar bases de datos. SELECT obtiene datos;\nINSERT agrega registros; UPDATE los modifica y\nDELETE los elimina. WHERE filtra resultados y\nJOIN combina información de varias tablas.', img: '#img-consultas' },
+          { title: 'MODELO ENTIDAD–RELACIÓN', info: 'El modelo entidad–relación representa visualmente\nla estructura de una base de datos. Describe las\nentidades, sus atributos y las relaciones entre\nellas. También especifica cardinalidades como\n1:1, 1:N y M:N antes de crear las tablas.', img: '#img-modelo-er' },
+          { title: 'ORM', info: 'Un ORM (Object-Relational Mapping) vincula objetos\nde programación con tablas de una base de datos.\nUna clase puede representar una tabla y cada\npropiedad una columna. Así es posible trabajar\ncon datos usando objetos en lugar de SQL directo.', img: '#img-orm' }
+        ],
+        arq: [
+          { title: 'OOP · PROGRAMACIÓN ORIENTADA A OBJETOS', info: 'La programación orientada a objetos organiza el\ncódigo en clases y objetos. Sus principios son\nencapsulación, herencia, polimorfismo y abstracción.\nEste enfoque facilita reutilizar componentes y\nmodelar entidades del mundo real.', img: '#img-oop' },
+          { title: 'JAVA', info: 'Java es un lenguaje orientado a objetos que se\nejecuta en la JVM (Java Virtual Machine). Esto\npermite usar el mismo programa en diferentes\nplataformas. Es de tipado estático y se utiliza\nen sistemas empresariales, web y móviles.', img: '#img-java' },
+          { title: 'TIPOS DE ARQUITECTURA', info: 'La arquitectura define cómo se organizan y se\ncomunican las partes de una aplicación. Algunos\nenfoques son monolito, arquitectura por capas,\nMVC y microservicios. Cada uno ofrece distintos\nniveles de simplicidad, separación y escalabilidad.', img: '#img-tipos-arquitectura' },
+          { title: 'PSEUDOCÓDIGO', info: 'El pseudocódigo expresa un algoritmo con lenguaje\nnatural estructurado, sin depender de la sintaxis\nde un lenguaje real. Permite planear y revisar la\nlógica usando instrucciones como SI, MIENTRAS,\nPARA y funciones antes de programar.', img: '#img-pseudocodigo' }
+        ]
+      };
+
+      /* ============================================================
          COMPONENTE: teleport-on-click
-         Teletransporta la cámara instantáneamente.
          ============================================================ */
       AFRAME.registerComponent('teleport-on-click', {
         schema: {
@@ -23,19 +52,14 @@
           this.el.classList.add('clickable');
           this.el.addEventListener('click', function () {
             var cam = document.querySelector('#main-camera');
-            var lbl = document.querySelector('#floor-label');
             cam.setAttribute('position', data.to);
-            if (data.label && lbl) {
-              lbl.setAttribute('text', 'value', data.label);
-            }
           });
         }
       });
 
       /* ============================================================
          COMPONENTE: cube-guide
-         Cubo acompañante: primer click lo mueve a la puerta,
-         segundo click teletransporta al piso 1.
+         Cubo acompañante exterior
          ============================================================ */
       AFRAME.registerComponent('cube-guide', {
         init: function () {
@@ -43,20 +67,16 @@
           var parent = el.parentEl;
           var step = 0;
           el.classList.add('clickable');
-
           el.addEventListener('click', function () {
             var textEl = parent.querySelector('#cube-text');
             if (step === 0) {
-              parent.setAttribute('position', '0 1.5 10.5');
-              if (textEl) {
-                textEl.setAttribute('text', 'value', 'Click para entrar al museo');
-              }
+              parent.setAttribute('position', '0 0.55 14.5');
+              if (textEl) textEl.setAttribute('text', 'value', 'Haz clic para entrar al museo');
               step = 1;
             } else if (step === 1) {
               var cam = document.querySelector('#main-camera');
-              var lbl = document.querySelector('#floor-label');
               cam.setAttribute('position', '0 1.6 0');
-              if (lbl) lbl.setAttribute('text', 'value', 'Piso 1 — Sala Clásica');
+              parent.setAttribute('visible', false);
               step = 2;
             }
           });
@@ -64,9 +84,80 @@
       });
 
       /* ============================================================
+         COMPONENTE: info-cube
+         Cubo informativo dentro de cada habitación
+         ============================================================ */
+      AFRAME.registerComponent('info-cube', {
+        schema: { room: { type: 'string' } },
+        init: function () {
+          var el = this.el;
+          var room = this.data.room;
+          var topics = roomTopics[room];
+          if (!topics) return;
+          var current = -1;
+          var floorEntity = el.parentEl;
+          var overlay = floorEntity.querySelector('.dark-overlay');
+          var imgPlane = floorEntity.querySelector('.topic-image');
+          var textPanel = floorEntity.querySelector('.topic-text');
+          var titleText = floorEntity.querySelector('.topic-title');
+          var guideText = floorEntity.querySelector('.info-cube-label');
+          var roomY = floorEntity.object3D ? floorEntity.object3D.position.y : 0;
+
+          el.classList.add('clickable');
+
+          el.addEventListener('click', function () {
+            roomY = floorEntity.object3D ? floorEntity.object3D.position.y : roomY;
+            current++;
+            if (current >= topics.length) {
+              current = -1;
+              if (overlay) overlay.setAttribute('visible', false);
+              if (imgPlane) imgPlane.setAttribute('visible', false);
+              if (textPanel) textPanel.setAttribute('visible', false);
+              if (titleText) titleText.setAttribute('visible', false);
+              if (guideText) {
+                guideText.setAttribute('text', 'value', 'Haz clic para explorar\n4 temas');
+                guideText.setAttribute('visible', true);
+              }
+              var cam = document.querySelector('#main-camera');
+              cam.setAttribute('position', { x: 0, y: roomY + 1.6, z: 0 });
+              return;
+            }
+            var t = topics[current];
+            var cam = document.querySelector('#main-camera');
+            cam.setAttribute('position', { x: 0, y: roomY + 1.6, z: 1.5 });
+
+            if (overlay) overlay.setAttribute('visible', true);
+            if (imgPlane) {
+              imgPlane.setAttribute('position', { x: -4.5, y: 3.05, z: -9.48 });
+              if (t.img) {
+                imgPlane.setAttribute('material', 'src', t.img);
+                imgPlane.setAttribute('visible', true);
+              } else {
+                imgPlane.setAttribute('visible', false);
+              }
+            }
+            if (titleText) {
+              titleText.setAttribute('position', { x: t.img ? 2.3 : 0, y: 4.65, z: -9.46 });
+              titleText.setAttribute('text', 'value', (current + 1) + ' / ' + topics.length + '  ·  ' + t.title);
+              titleText.setAttribute('text', 'width', t.img ? 7 : 10);
+              titleText.setAttribute('visible', true);
+            }
+            if (textPanel) {
+              textPanel.setAttribute('position', { x: t.img ? 2.3 : 0, y: 2.75, z: -9.46 });
+              textPanel.setAttribute('text', 'value', t.info);
+              textPanel.setAttribute('text', 'width', t.img ? 6.5 : 9);
+              textPanel.setAttribute('visible', true);
+            }
+            if (guideText) {
+              guideText.setAttribute('text', 'value', current === topics.length - 1 ? 'Haz clic para cerrar' : 'Haz clic para el siguiente tema');
+              guideText.setAttribute('visible', false);
+            }
+          });
+        }
+      });
+
+      /* ============================================================
          COMPONENTE: btn-hover
-         Efecto visual al pasar el cursor sobre elementos
-         interactivos.
          ============================================================ */
       AFRAME.registerComponent('btn-hover', {
         init: function () {
@@ -87,58 +178,56 @@
 
   <body>
     <a-scene
+      background="color: #080C18"
       cursor="rayOrigin: mouse"
       raycaster="objects: .clickable"
     >
 
       <!-- ============================================================
+           ASSETS (imágenes de temas)
+           ============================================================ -->
+      <a-assets>
+        <img id="img-kernel" src="img/topic_kernel_1786059512022.jpg">
+        <img id="img-ram" src="img/topic_ram_1786059520855.jpg">
+        <img id="img-terminal" src="img/topic_terminal_1786059528676.jpg">
+        <img id="img-cpu" src="img/topic_cpu_1786059536485.jpg">
+        <img id="img-html" src="img/topic_html_1786059558271.jpg">
+        <img id="img-css" src="img/topic_css_1786059565397.jpg">
+        <img id="img-javascript" src="img/topic_javascript_1786059572557.jpg">
+        <img id="img-dom" src="img/topic_dom_1786059579768.jpg">
+        <img id="img-relaciones" src="img/topic_relaciones_1786059608210.jpg">
+        <img id="img-consultas" src="img/topic_consultas_1786059619908.jpg">
+        <img id="img-modelo-er" src="img/topic_modelo_er_1786059627482.jpg">
+        <img id="img-orm" src="img/topic_orm_1786059635842.jpg">
+        <img id="img-oop" src="img/topic_oop_1786059663879.jpg">
+        <img id="img-java" src="img/topic_java.png">
+        <img id="img-tipos-arquitectura" src="img/topic_tipos_arquitectura.png">
+        <img id="img-pseudocodigo" src="img/topic_pseudocodigo.png">
+      </a-assets>
+
+      <!-- ============================================================
            CÁMARA
-           Posición inicial: exterior, mirando la torre
            ============================================================ -->
       <a-camera
         id="main-camera"
         position="0 1.6 32"
+        camera="near: 0.05; far: 200"
         wasd-controls="fly: true"
         look-controls
-      >
-        <!-- Etiqueta del piso actual -->
-        <a-text
-          id="floor-label"
-          value="Exterior"
-          position="0.55 -0.35 -1"
-          align="right"
-          color="#FFFFFF"
-          width="1.8"
-          opacity="0.6"
-        ></a-text>
-      </a-camera>
+      ></a-camera>
 
 
       <!-- ============================================================
            ENTORNO GLOBAL
            ============================================================ -->
-      <!-- Cielo nocturno -->
-      <a-sky color="#080C18"></a-sky>
+      <!-- La plaza rodea la torre sin pasar por debajo del piso 1. -->
+      <a-plane rotation="-90 0 0" width="120" height="49" color="#2A2520" position="0 -0.02 35.5"></a-plane>
+      <a-plane rotation="-90 0 0" width="120" height="49" color="#2A2520" position="0 -0.02 -35.5"></a-plane>
+      <a-plane rotation="-90 0 0" width="49" height="22" color="#2A2520" position="-35.5 -0.02 0"></a-plane>
+      <a-plane rotation="-90 0 0" width="49" height="22" color="#2A2520" position="35.5 -0.02 0"></a-plane>
+      <a-plane rotation="-90 0 0" width="4" height="20" color="#3A352E" position="0 0.02 20"></a-plane>
 
-      <!-- Suelo exterior (plaza) -->
-      <a-plane
-        rotation="-90 0 0"
-        width="120" height="120"
-        color="#2A2520"
-        position="0 -0.02 0"
-      ></a-plane>
-
-      <!-- Camino hacia la torre -->
-      <a-plane
-        rotation="-90 0 0"
-        width="4" height="30"
-        color="#3A352E"
-        position="0 -0.01 20"
-      ></a-plane>
-
-      <!-- Sin luces manuales — A-Frame usa iluminación por defecto -->
-
-      <!-- Postes de luz (faroles decorativos) -->
+      <!-- Faroles decorativos -->
       <a-cylinder position="-6 2 22" radius="0.08" height="4" color="#3A352E"></a-cylinder>
       <a-sphere position="-6 4.1 22" radius="0.2" material="color: #FFE0A0; emissive: #FFE0A0; emissiveIntensity: 0.6; shader: flat"></a-sphere>
       <a-cylinder position="6 2 22" radius="0.08" height="4" color="#3A352E"></a-cylinder>
@@ -147,194 +236,134 @@
 
       <!-- ============================================================
            ESTRUCTURA EXTERIOR DE LA TORRE
-           4 pisos: Y=0→6, Y=7→13, Y=14→20, Y=21→27
-           Total: 28 unidades de alto
            ============================================================ -->
       <a-entity id="tower-exterior">
-
-        <!-- Paredes exteriores (single-sided, facing outward) -->
-        <!-- Frente (Z=10.15, normal hacia +Z) -->
         <a-plane position="0 14 10.15" rotation="0 0 0" width="20.3" height="28" color="#6B6358" material="side: front"></a-plane>
-        <!-- Atrás (Z=-10.15, normal hacia -Z) -->
         <a-plane position="0 14 -10.15" rotation="0 180 0" width="20.3" height="28" color="#6B6358" material="side: front"></a-plane>
-        <!-- Izquierda (X=-10.15, normal hacia -X) -->
         <a-plane position="-10.15 14 0" rotation="0 -90 0" width="20.3" height="28" color="#5E5850" material="side: front"></a-plane>
-        <!-- Derecha (X=10.15, normal hacia +X) -->
         <a-plane position="10.15 14 0" rotation="0 90 0" width="20.3" height="28" color="#5E5850" material="side: front"></a-plane>
-
-        <!-- Techo de la torre -->
         <a-plane position="0 28.05 0" rotation="-90 0 0" width="21" height="21" color="#4A453E"></a-plane>
-        <!-- Borde del techo -->
         <a-box position="0 28.1 -10.3" width="21.5" height="0.4" depth="0.5" color="#3E3A34"></a-box>
         <a-box position="0 28.1 10.3" width="21.5" height="0.4" depth="0.5" color="#3E3A34"></a-box>
         <a-box position="-10.3 28.1 0" width="0.5" height="0.4" depth="21.5" color="#3E3A34"></a-box>
         <a-box position="10.3 28.1 0" width="0.5" height="0.4" depth="21.5" color="#3E3A34"></a-box>
-
-        <!-- Plataforma base -->
         <a-box position="0 -0.15 0" width="22" height="0.3" depth="22" color="#3E3A34"></a-box>
-
-        <!-- Pilares esquineros -->
         <a-box position="-10.3 14 -10.3" width="0.6" height="28.5" depth="0.6" color="#4A453E"></a-box>
         <a-box position="10.3 14 -10.3" width="0.6" height="28.5" depth="0.6" color="#4A453E"></a-box>
         <a-box position="-10.3 14 10.3" width="0.6" height="28.5" depth="0.6" color="#4A453E"></a-box>
         <a-box position="10.3 14 10.3" width="0.6" height="28.5" depth="0.6" color="#4A453E"></a-box>
-
-        <!-- Líneas divisorias entre pisos (exterior frente) -->
         <a-box position="0 6.5 10.2" width="20.5" height="0.15" depth="0.12" color="#4A453E"></a-box>
         <a-box position="0 13.5 10.2" width="20.5" height="0.15" depth="0.12" color="#4A453E"></a-box>
         <a-box position="0 20.5 10.2" width="20.5" height="0.15" depth="0.12" color="#4A453E"></a-box>
-
-        <!-- Ventanas exteriores (frente, 2 por piso) -->
-        <!-- Piso 1 -->
         <a-box position="-4 3 10.2" width="1.8" height="2.2" depth="0.08" color="#1A2535" material="emissive: #2A3A4F; emissiveIntensity: 0.3"></a-box>
         <a-box position="4 3 10.2" width="1.8" height="2.2" depth="0.08" color="#1A2535" material="emissive: #2A3A4F; emissiveIntensity: 0.3"></a-box>
-        <!-- Piso 2 -->
         <a-box position="-4 10 10.2" width="1.8" height="2.2" depth="0.08" color="#1A2535" material="emissive: #3A4A5F; emissiveIntensity: 0.3"></a-box>
         <a-box position="4 10 10.2" width="1.8" height="2.2" depth="0.08" color="#1A2535" material="emissive: #3A4A5F; emissiveIntensity: 0.3"></a-box>
-        <!-- Piso 3 -->
         <a-box position="-4 17 10.2" width="1.8" height="2.2" depth="0.08" color="#1A3525" material="emissive: #2A5A3F; emissiveIntensity: 0.3"></a-box>
         <a-box position="4 17 10.2" width="1.8" height="2.2" depth="0.08" color="#1A3525" material="emissive: #2A5A3F; emissiveIntensity: 0.3"></a-box>
-        <!-- Piso 4 -->
         <a-box position="-4 24 10.2" width="1.8" height="2.2" depth="0.08" color="#1A1530" material="emissive: #3A2A5F; emissiveIntensity: 0.4"></a-box>
         <a-box position="4 24 10.2" width="1.8" height="2.2" depth="0.08" color="#1A1530" material="emissive: #3A2A5F; emissiveIntensity: 0.4"></a-box>
-
-        <!-- Marco de la entrada -->
         <a-box position="0 2.2 10.25" width="3.2" height="4.4" depth="0.3" color="#3E3A34"></a-box>
         <a-box position="0 2.2 10.35" width="2.6" height="3.8" depth="0.15" color="#1A1510" material="emissive: #2A2010; emissiveIntensity: 0.2"></a-box>
         <a-box position="0 4.6 10.3" width="3.6" height="0.3" depth="0.35" color="#4A453E"></a-box>
-
-        <!-- Letrero del museo -->
-        <a-text
-          value="MUSEO DE\nSISTEMAS COMPUTACIONALES"
-          position="0 5.8 10.3"
-          align="center"
-          color="#E8D5B0"
-          width="7"
-        ></a-text>
-
+        <a-text value="MUSEO DE\nSISTEMAS COMPUTACIONALES" position="0 5.8 10.3" align="center" color="#E8D5B0" width="7"></a-text>
       </a-entity>
 
 
       <!-- ============================================================
            ZONA DE BIENVENIDA
-           Cubo acompañante: inicia cerca del usuario, luego va a la puerta
            ============================================================ -->
       <a-entity id="welcome-area" position="0 1.5 30">
-        <!-- Cubo acompañante -->
-        <a-box
-          position="0 0 0"
-          width="1" height="1" depth="1"
-          color="#4ccccc"
-          cube-guide
-          btn-hover
-        ></a-box>
-        <!-- Texto de bienvenida sobre el cubo -->
-        <a-entity
-          id="cube-text"
-          position="0 1.5 0"
-          text="value: Bienvenido al museo de Sistemas Computacionales!; width: 6; color: #4ccccc; align: center;"
-        ></a-entity>
+        <a-box position="0 0 0" width="1" height="1" depth="1" color="#4ccccc" cube-guide btn-hover></a-box>
+        <a-entity id="cube-text" position="0 1.5 0" text="value: Bienvenido al museo de Sistemas Computacionales!; width: 6; color: #4ccccc; align: center;"></a-entity>
       </a-entity>
 
 
       <!-- ============================================================
-           PISO 1 — SALA CLÁSICA
-           Tonos cálidos: crema, dorado, madera oscura
-           Y = 0  →  techo Y = 6
+           PISO 1 — SISTEMAS OPERATIVOS
+           Terminal/circuito: verde sobre negro
+           Y = 0 → techo Y = 6
            ============================================================ -->
       <a-entity id="floor-1" position="0 0 0">
 
-        <!-- Suelo -->
-        <a-plane position="0 0.01 0" rotation="-90 0 0" width="20" height="20" color="#3D2B1F"></a-plane>
-        <!-- Techo -->
-        <a-plane position="0 6 0" rotation="90 0 0" width="20" height="20" color="#E8DDD0"></a-plane>
+        <a-plane position="0 0.08 0" rotation="-90 0 0" width="20" height="20" color="#0A0F0A"></a-plane>
+        <a-plane position="0 6 0" rotation="90 0 0" width="20" height="20" color="#1A2A1A"></a-plane>
+        <a-plane position="0 3 -10" width="20" height="6" color="#0D1A0D"></a-plane>
+        <a-plane position="0 3 10" rotation="0 180 0" width="20" height="6" color="#0D1A0D"></a-plane>
+        <a-plane position="-10 3 0" rotation="0 90 0" width="20" height="6" color="#0A150A"></a-plane>
+        <a-plane position="10 3 0" rotation="0 -90 0" width="20" height="6" color="#0A150A"></a-plane>
 
-        <!-- Paredes interiores (facing inward) -->
-        <a-plane position="0 3 -10" width="20" height="6" color="#F5E6CC"></a-plane>
-        <a-plane position="0 3 10" rotation="0 180 0" width="20" height="6" color="#F5E6CC"></a-plane>
-        <a-plane position="-10 3 0" rotation="0 90 0" width="20" height="6" color="#EDE0D0"></a-plane>
-        <a-plane position="10 3 0" rotation="0 -90 0" width="20" height="6" color="#EDE0D0"></a-plane>
-
-        <!-- Zócalos (baseboards) -->
-        <a-box position="0 0.15 -9.95" width="20" height="0.3" depth="0.1" color="#5C3A1E"></a-box>
-        <a-box position="0 0.15 9.95" width="20" height="0.3" depth="0.1" color="#5C3A1E"></a-box>
-        <a-box position="-9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#5C3A1E"></a-box>
-        <a-box position="9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#5C3A1E"></a-box>
+        <!-- Zócalos -->
+        <a-box position="0 0.15 -9.95" width="20" height="0.3" depth="0.1" color="#00CC33" material="emissive: #00CC33; emissiveIntensity: 0.3"></a-box>
+        <a-box position="0 0.15 9.95" width="20" height="0.3" depth="0.1" color="#00CC33" material="emissive: #00CC33; emissiveIntensity: 0.3"></a-box>
+        <a-box position="-9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#00CC33" material="emissive: #00CC33; emissiveIntensity: 0.3"></a-box>
+        <a-box position="9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#00CC33" material="emissive: #00CC33; emissiveIntensity: 0.3"></a-box>
 
         <!-- Moldura superior -->
-        <a-box position="0 5.85 -9.95" width="20" height="0.12" depth="0.12" color="#C9A84C"></a-box>
-        <a-box position="0 5.85 9.95" width="20" height="0.12" depth="0.12" color="#C9A84C"></a-box>
-        <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#C9A84C"></a-box>
-        <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#C9A84C"></a-box>
+        <a-box position="0 5.85 -9.95" width="20" height="0.12" depth="0.12" color="#00FF41" material="emissive: #00FF41; emissiveIntensity: 0.4"></a-box>
+        <a-box position="0 5.85 9.95" width="20" height="0.12" depth="0.12" color="#00FF41" material="emissive: #00FF41; emissiveIntensity: 0.4"></a-box>
+        <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#00FF41" material="emissive: #00FF41; emissiveIntensity: 0.4"></a-box>
+        <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#00FF41" material="emissive: #00FF41; emissiveIntensity: 0.4"></a-box>
 
-        <!-- Título de la sala -->
-        <a-text value="PISO 1\nSALA CLÁSICA" position="0 5 -9.85" align="center" color="#C9A84C" width="5"></a-text>
+        <a-text value="PISO 1\nSISTEMAS OPERATIVOS" position="0 5 -9.85" align="center" color="#00FF41" width="5"></a-text>
 
-        <!-- Iluminación de la sala -->
+        <!-- Decoración: texto binario en paredes -->
+        <a-text value="01010110 01001111 01001001 01000100" position="-4 4 -9.88" align="center" color="#00AA30" width="4" opacity="0.4"></a-text>
+        <a-text value="10110010 11001010 01110101 10010110" position="4 4 -9.88" align="center" color="#00AA30" width="4" opacity="0.4"></a-text>
+        <a-text value="$ whoami\n$ ls -la\n$ sudo apt update" position="-9.88 3.5 -4" rotation="0 90 0" align="center" color="#00FF41" width="3" opacity="0.5"></a-text>
+        <a-text value="$ cat /proc/cpuinfo\n$ free -h\n$ top" position="-9.88 3.5 4" rotation="0 90 0" align="center" color="#00FF41" width="3" opacity="0.5"></a-text>
 
+        <!-- Monitor decorativo en pared trasera -->
+        <a-box position="0 3.5 -9.85" width="4" height="2.5" depth="0.15" color="#1A1A1A"></a-box>
+        <a-plane position="0 3.5 -9.78" width="3.6" height="2.1" color="#0A1A0A" material="emissive: #001A00; emissiveIntensity: 0.2"></a-plane>
+        <a-text value="user@museo:~$ _" position="0 3.5 -9.76" align="center" color="#00FF41" width="3"></a-text>
 
-        <!-- ── Vitrinas ── -->
-        <!-- Vitrina 1: frente-izquierda -->
+        <!-- Vitrinas -->
         <a-entity position="-6 0 -6">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#C9B99A"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#F5EDE0"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#C9B99A"></a-box>
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
-
+          <a-text value="KERNEL" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
-        <!-- Vitrina 2: frente-derecha -->
         <a-entity position="6 0 -6">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#C9B99A"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#F5EDE0"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#C9B99A"></a-box>
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
-
+          <a-text value="MEMORIA RAM" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
-        <!-- Vitrina 3: atrás-izquierda -->
         <a-entity position="-6 0 5">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#C9B99A"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#F5EDE0"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#C9B99A"></a-box>
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
-
+          <a-text value="TERMINAL" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
-        <!-- Vitrina 4: atrás-derecha -->
         <a-entity position="6 0 5">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#C9B99A"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#F5EDE0"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#C9B99A"></a-box>
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
-
+          <a-text value="CPU" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
 
-        <!-- ── Marcos de cuadro (pared frontal y lateral) ── -->
-        <a-entity position="-4 3.5 -9.85">
-          <a-box width="2.8" height="2" depth="0.12" color="#5C3A1E"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#2A2018"></a-plane>
-        </a-entity>
-        <a-entity position="4 3.5 -9.85">
-          <a-box width="2.8" height="2" depth="0.12" color="#5C3A1E"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#2A2018"></a-plane>
-        </a-entity>
-        <a-entity position="-9.85 3.5 -4" rotation="0 90 0">
-          <a-box width="2.8" height="2" depth="0.12" color="#5C3A1E"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#2A2018"></a-plane>
-        </a-entity>
-        <a-entity position="-9.85 3.5 4" rotation="0 90 0">
-          <a-box width="2.8" height="2" depth="0.12" color="#5C3A1E"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#2A2018"></a-plane>
-        </a-entity>
+        <!-- Info cube + display system -->
+        <a-box position="0 1 -2.5" width="0.8" height="0.8" depth="0.8" color="#4ccccc" info-cube="room: so" btn-hover></a-box>
+        <a-text class="info-cube-label" position="0 1.8 -2.5" value="Haz clic para explorar\n4 temas" align="center" color="#4ccccc" width="2.5"></a-text>
+        <a-plane class="dark-overlay" visible="false" position="0 3 -9.68" width="18.5" height="5.4" material="color: #020802; opacity: 0.96; transparent: true; shader: flat"></a-plane>
+        <a-plane class="topic-image" visible="false" width="5" height="3.75" material="shader: flat"></a-plane>
+        <a-text class="topic-title" visible="false" align="center" color="#00FF41" width="7"></a-text>
+        <a-text class="topic-text" visible="false" align="center" color="#CCCCCC" width="6.5"></a-text>
 
-        <!-- ── Panel de navegación (pared derecha) ── -->
+        <!-- Panel de navegación -->
         <a-entity position="9.85 3 0" rotation="0 -90 0">
-          <a-plane width="3.2" height="3.8" color="#1A1510" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
-          <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#C9A84C" width="3.5"></a-text>
-          <!-- Subir -->
+          <a-plane width="3.2" height="3.8" color="#0A150A" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
+          <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#00FF41" width="3.5"></a-text>
           <a-box position="0 0.4 0" width="2.4" height="0.7" depth="0.06" color="#2E7D32"
-                 teleport-on-click="to: 0 8.6 0; label: Piso 2 — Sala Moderna" btn-hover>
+                 teleport-on-click="to: 0 8.6 0; label: Piso 2 — Desarrollo Web" btn-hover>
             <a-text value="SUBIR  ▲" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
-          <!-- Salir -->
           <a-box position="0 -0.6 0" width="2.4" height="0.7" depth="0.06" color="#8B4513"
                  teleport-on-click="to: 0 1.6 32; label: Exterior" btn-hover>
             <a-text value="SALIR  ◄" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
@@ -345,99 +374,93 @@
 
 
       <!-- ============================================================
-           PISO 2 — SALA MODERNA
-           Tonos fríos: azul, plateado, gris pulido
-           Y = 7  →  techo Y = 13
+           PISO 2 — DESARROLLO WEB
+           Web moderno: azul oscuro, naranja
+           Y = 7 → techo Y = 13
            ============================================================ -->
       <a-entity id="floor-2" position="0 7 0">
 
-        <!-- Suelo -->
-        <a-plane position="0 0.01 0" rotation="-90 0 0" width="20" height="20" color="#606668"></a-plane>
-        <!-- Techo -->
-        <a-plane position="0 6 0" rotation="90 0 0" width="20" height="20" color="#D8DFE8"></a-plane>
-
-        <!-- Paredes interiores -->
-        <a-plane position="0 3 -10" width="20" height="6" color="#D4E5F7"></a-plane>
-        <a-plane position="0 3 10" rotation="0 180 0" width="20" height="6" color="#D4E5F7"></a-plane>
-        <a-plane position="-10 3 0" rotation="0 90 0" width="20" height="6" color="#C8D8E8"></a-plane>
-        <a-plane position="10 3 0" rotation="0 -90 0" width="20" height="6" color="#C8D8E8"></a-plane>
+        <a-plane position="0 0.01 0" rotation="-90 0 0" width="20" height="20" color="#1E2233"></a-plane>
+        <a-plane position="0 6 0" rotation="90 0 0" width="20" height="20" color="#2A3040"></a-plane>
+        <a-plane position="0 3 -10" width="20" height="6" color="#1A2035"></a-plane>
+        <a-plane position="0 3 10" rotation="0 180 0" width="20" height="6" color="#1A2035"></a-plane>
+        <a-plane position="-10 3 0" rotation="0 90 0" width="20" height="6" color="#182030"></a-plane>
+        <a-plane position="10 3 0" rotation="0 -90 0" width="20" height="6" color="#182030"></a-plane>
 
         <!-- Zócalos -->
-        <a-box position="0 0.15 -9.95" width="20" height="0.3" depth="0.1" color="#909498"></a-box>
-        <a-box position="0 0.15 9.95" width="20" height="0.3" depth="0.1" color="#909498"></a-box>
-        <a-box position="-9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#909498"></a-box>
-        <a-box position="9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#909498"></a-box>
+        <a-box position="0 0.15 -9.95" width="20" height="0.3" depth="0.1" color="#FF6B35" material="emissive: #FF6B35; emissiveIntensity: 0.3"></a-box>
+        <a-box position="0 0.15 9.95" width="20" height="0.3" depth="0.1" color="#FF6B35" material="emissive: #FF6B35; emissiveIntensity: 0.3"></a-box>
+        <a-box position="-9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#FF6B35" material="emissive: #FF6B35; emissiveIntensity: 0.3"></a-box>
+        <a-box position="9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#FF6B35" material="emissive: #FF6B35; emissiveIntensity: 0.3"></a-box>
 
-        <!-- Moldura superior -->
-        <a-box position="0 5.85 -9.95" width="20" height="0.12" depth="0.12" color="#A0B0C0"></a-box>
-        <a-box position="0 5.85 9.95" width="20" height="0.12" depth="0.12" color="#A0B0C0"></a-box>
-        <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#A0B0C0"></a-box>
-        <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#A0B0C0"></a-box>
+        <!-- Moldura -->
+        <a-box position="0 5.85 -9.95" width="20" height="0.12" depth="0.12" color="#4A90D9" material="emissive: #4A90D9; emissiveIntensity: 0.3"></a-box>
+        <a-box position="0 5.85 9.95" width="20" height="0.12" depth="0.12" color="#4A90D9" material="emissive: #4A90D9; emissiveIntensity: 0.3"></a-box>
+        <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#4A90D9" material="emissive: #4A90D9; emissiveIntensity: 0.3"></a-box>
+        <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#4A90D9" material="emissive: #4A90D9; emissiveIntensity: 0.3"></a-box>
 
-        <!-- Título -->
-        <a-text value="PISO 2\nSALA MODERNA" position="0 5 -9.85" align="center" color="#6090C0" width="5"></a-text>
+        <a-text value="PISO 2\nDESARROLLO WEB" position="0 5 -9.85" align="center" color="#FF6B35" width="5"></a-text>
 
-        <!-- Iluminación -->
+        <!-- Decoración: etiquetas HTML -->
+        <a-text value="</>" position="-4 4 -9.88" align="center" color="#FF6B35" width="6" opacity="0.5"></a-text>
+        <a-text value="{ }" position="4 4 -9.88" align="center" color="#4A90D9" width="6" opacity="0.5"></a-text>
+        <a-text value="<html>\n  <head>\n  <body>" position="-9.88 3.5 -4" rotation="0 90 0" align="center" color="#FF6B35" width="3" opacity="0.5"></a-text>
+        <a-text value="function()\nconsole.log()\ndocument.querySelector()" position="-9.88 3.5 4" rotation="0 90 0" align="center" color="#4A90D9" width="2.5" opacity="0.5"></a-text>
 
+        <!-- Browser shape en pared trasera -->
+        <a-box position="0 3.5 -9.85" width="4.5" height="3" depth="0.15" color="#2A3040"></a-box>
+        <a-box position="0 4.7 -9.82" width="4.2" height="0.35" depth="0.08" color="#3A4050"></a-box>
+        <a-plane position="0 3.2 -9.78" width="4" height="2.2" color="#1A2535" material="emissive: #1A2535; emissiveIntensity: 0.15"></a-plane>
+        <a-text value="www.museo-sc.com" position="0 4.7 -9.76" align="center" color="#AAAAAA" width="2.5"></a-text>
 
-        <!-- ── Vitrinas ── -->
+        <!-- Vitrinas -->
         <a-entity position="-6 0 -6">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#909498"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#E0E4E8"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#909498"></a-box>
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
-
+          <a-text value="HTML" position="0 2.8 0" align="center" color="#FF6B35" width="3"></a-text>
         </a-entity>
         <a-entity position="6 0 -6">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#909498"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#E0E4E8"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#909498"></a-box>
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
-
+          <a-text value="CSS" position="0 2.8 0" align="center" color="#4A90D9" width="3"></a-text>
         </a-entity>
         <a-entity position="-6 0 5">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#909498"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#E0E4E8"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#909498"></a-box>
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
-
+          <a-text value="JAVASCRIPT" position="0 2.8 0" align="center" color="#F0DB4F" width="3"></a-text>
         </a-entity>
         <a-entity position="6 0 5">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#909498"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#E0E4E8"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#909498"></a-box>
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
-
+          <a-text value="MANIPULACIÓN\nDEL DOM" position="0 2.8 0" align="center" color="#4A90D9" width="3"></a-text>
         </a-entity>
 
-        <!-- ── Marcos ── -->
-        <a-entity position="-4 3.5 -9.85">
-          <a-box width="2.8" height="2" depth="0.12" color="#909498"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#1A1F28"></a-plane>
-        </a-entity>
-        <a-entity position="4 3.5 -9.85">
-          <a-box width="2.8" height="2" depth="0.12" color="#909498"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#1A1F28"></a-plane>
-        </a-entity>
-        <a-entity position="-9.85 3.5 -4" rotation="0 90 0">
-          <a-box width="2.8" height="2" depth="0.12" color="#909498"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#1A1F28"></a-plane>
-        </a-entity>
-        <a-entity position="-9.85 3.5 4" rotation="0 90 0">
-          <a-box width="2.8" height="2" depth="0.12" color="#909498"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#1A1F28"></a-plane>
-        </a-entity>
+        <!-- Info cube + display -->
+        <a-box position="0 1 -2.5" width="0.8" height="0.8" depth="0.8" color="#4ccccc" info-cube="room: web" btn-hover></a-box>
+        <a-text class="info-cube-label" position="0 1.8 -2.5" value="Haz clic para explorar\n4 temas" align="center" color="#4ccccc" width="2.5"></a-text>
+        <a-plane class="dark-overlay" visible="false" position="0 3 -9.68" width="18.5" height="5.4" material="color: #050914; opacity: 0.96; transparent: true; shader: flat"></a-plane>
+        <a-plane class="topic-image" visible="false" width="5" height="3.75" material="shader: flat"></a-plane>
+        <a-text class="topic-title" visible="false" align="center" color="#FF6B35" width="7"></a-text>
+        <a-text class="topic-text" visible="false" align="center" color="#CCCCCC" width="6.5"></a-text>
 
-        <!-- ── Panel de navegación ── -->
+        <!-- Panel de navegación -->
         <a-entity position="9.85 3 0" rotation="0 -90 0">
           <a-plane width="3.2" height="3.8" color="#0D1520" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
-          <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#6090C0" width="3.5"></a-text>
+          <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#4A90D9" width="3.5"></a-text>
           <a-box position="0 0.4 0" width="2.4" height="0.7" depth="0.06" color="#2E7D32"
-                 teleport-on-click="to: 0 15.6 0; label: Piso 3 — Sala Natural" btn-hover>
+                 teleport-on-click="to: 0 15.6 0; label: Piso 3 — Base de Datos" btn-hover>
             <a-text value="SUBIR  ▲" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
           <a-box position="0 -0.6 0" width="2.4" height="0.7" depth="0.06" color="#C62828"
-                 teleport-on-click="to: 0 1.6 0; label: Piso 1 — Sala Clásica" btn-hover>
+                 teleport-on-click="to: 0 1.6 0; label: Piso 1 — Sistemas Operativos" btn-hover>
             <a-text value="BAJAR  ▼" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
         </a-entity>
@@ -446,99 +469,100 @@
 
 
       <!-- ============================================================
-           PISO 3 — SALA NATURAL
-           Tonos verdes: esmeralda, jade, piedra
-           Y = 14  →  techo Y = 20
+           PISO 3 — BASE DE DATOS
+           Azul estructurado
+           Y = 14 → techo Y = 20
            ============================================================ -->
       <a-entity id="floor-3" position="0 14 0">
 
-        <!-- Suelo -->
-        <a-plane position="0 0.01 0" rotation="-90 0 0" width="20" height="20" color="#706860"></a-plane>
-        <!-- Techo -->
-        <a-plane position="0 6 0" rotation="90 0 0" width="20" height="20" color="#D0DDD0"></a-plane>
-
-        <!-- Paredes interiores -->
-        <a-plane position="0 3 -10" width="20" height="6" color="#B8D4B8"></a-plane>
-        <a-plane position="0 3 10" rotation="0 180 0" width="20" height="6" color="#B8D4B8"></a-plane>
-        <a-plane position="-10 3 0" rotation="0 90 0" width="20" height="6" color="#A8C8A8"></a-plane>
-        <a-plane position="10 3 0" rotation="0 -90 0" width="20" height="6" color="#A8C8A8"></a-plane>
+        <a-plane position="0 0.01 0" rotation="-90 0 0" width="20" height="20" color="#1A2030"></a-plane>
+        <a-plane position="0 6 0" rotation="90 0 0" width="20" height="20" color="#2A3550"></a-plane>
+        <a-plane position="0 3 -10" width="20" height="6" color="#1A2540"></a-plane>
+        <a-plane position="0 3 10" rotation="0 180 0" width="20" height="6" color="#1A2540"></a-plane>
+        <a-plane position="-10 3 0" rotation="0 90 0" width="20" height="6" color="#182238"></a-plane>
+        <a-plane position="10 3 0" rotation="0 -90 0" width="20" height="6" color="#182238"></a-plane>
 
         <!-- Zócalos -->
-        <a-box position="0 0.15 -9.95" width="20" height="0.3" depth="0.1" color="#5A6B5A"></a-box>
-        <a-box position="0 0.15 9.95" width="20" height="0.3" depth="0.1" color="#5A6B5A"></a-box>
-        <a-box position="-9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#5A6B5A"></a-box>
-        <a-box position="9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#5A6B5A"></a-box>
+        <a-box position="0 0.15 -9.95" width="20" height="0.3" depth="0.1" color="#4A90D9" material="emissive: #4A90D9; emissiveIntensity: 0.2"></a-box>
+        <a-box position="0 0.15 9.95" width="20" height="0.3" depth="0.1" color="#4A90D9" material="emissive: #4A90D9; emissiveIntensity: 0.2"></a-box>
+        <a-box position="-9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#4A90D9" material="emissive: #4A90D9; emissiveIntensity: 0.2"></a-box>
+        <a-box position="9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#4A90D9" material="emissive: #4A90D9; emissiveIntensity: 0.2"></a-box>
 
-        <!-- Moldura superior -->
-        <a-box position="0 5.85 -9.95" width="20" height="0.12" depth="0.12" color="#4A8B5C"></a-box>
-        <a-box position="0 5.85 9.95" width="20" height="0.12" depth="0.12" color="#4A8B5C"></a-box>
-        <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#4A8B5C"></a-box>
-        <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#4A8B5C"></a-box>
+        <!-- Moldura -->
+        <a-box position="0 5.85 -9.95" width="20" height="0.12" depth="0.12" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.3"></a-box>
+        <a-box position="0 5.85 9.95" width="20" height="0.12" depth="0.12" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.3"></a-box>
+        <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.3"></a-box>
+        <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.3"></a-box>
 
-        <!-- Título -->
-        <a-text value="PISO 3\nSALA NATURAL" position="0 5 -9.85" align="center" color="#2E8B57" width="5"></a-text>
+        <a-text value="PISO 3\nBASE DE DATOS" position="0 5 -9.85" align="center" color="#38BDF8" width="5"></a-text>
 
-        <!-- Iluminación -->
+        <!-- Decoración: cilindros DB en esquinas -->
+        <a-cylinder position="-8.5 1.5 -8.5" radius="0.5" height="3" color="#2A4060" material="emissive: #1A3050; emissiveIntensity: 0.15"></a-cylinder>
+        <a-cylinder position="-8.5 3.1 -8.5" radius="0.55" height="0.15" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.2"></a-cylinder>
+        <a-cylinder position="8.5 1.5 -8.5" radius="0.5" height="3" color="#2A4060" material="emissive: #1A3050; emissiveIntensity: 0.15"></a-cylinder>
+        <a-cylinder position="8.5 3.1 -8.5" radius="0.55" height="0.15" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.2"></a-cylinder>
 
+        <!-- SQL en paredes -->
+        <a-text value="SELECT * FROM usuarios\nWHERE activo = true\nORDER BY nombre;" position="-9.88 3.5 -4" rotation="0 90 0" align="center" color="#38BDF8" width="2.8" opacity="0.5"></a-text>
+        <a-text value="INSERT INTO datos\nVALUES (id, nombre)\nJOIN tablas ON id;" position="-9.88 3.5 4" rotation="0 90 0" align="center" color="#4A90D9" width="2.8" opacity="0.5"></a-text>
 
-        <!-- ── Vitrinas ── -->
+        <!-- Tabla en pared trasera -->
+        <a-box position="0 3.5 -9.85" width="5" height="3" depth="0.12" color="#2A3550"></a-box>
+        <a-box position="0 4.6 -9.82" width="4.6" height="0.06" depth="0.06" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.3"></a-box>
+        <a-box position="0 3.8 -9.82" width="4.6" height="0.04" depth="0.06" color="#4A90D9" opacity="0.5"></a-box>
+        <a-box position="0 3.2 -9.82" width="4.6" height="0.04" depth="0.06" color="#4A90D9" opacity="0.5"></a-box>
+        <a-box position="-1.2 3.9 -9.82" width="0.04" height="2.2" depth="0.06" color="#4A90D9" opacity="0.5"></a-box>
+        <a-box position="1.2 3.9 -9.82" width="0.04" height="2.2" depth="0.06" color="#4A90D9" opacity="0.5"></a-box>
+        <a-text value="ID | NOMBRE | DATOS" position="0 4.9 -9.78" align="center" color="#38BDF8" width="2.5"></a-text>
+
+        <!-- Vitrinas -->
         <a-entity position="-6 0 -6">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#7A7568"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#D5D0C8"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#7A7568"></a-box>
-          <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0FFE8; opacity: 0.1; transparent: true; side: double; metalness: 0.85; roughness: 0.15"></a-box>
-
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3550"></a-box>
+          <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
+          <a-text value="RELACIONES" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
         <a-entity position="6 0 -6">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#7A7568"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#D5D0C8"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#7A7568"></a-box>
-          <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0FFE8; opacity: 0.1; transparent: true; side: double; metalness: 0.85; roughness: 0.15"></a-box>
-
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3550"></a-box>
+          <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
+          <a-text value="CONSULTAS SQL" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
         <a-entity position="-6 0 5">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#7A7568"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#D5D0C8"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#7A7568"></a-box>
-          <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0FFE8; opacity: 0.1; transparent: true; side: double; metalness: 0.85; roughness: 0.15"></a-box>
-
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3550"></a-box>
+          <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
+          <a-text value="MODELO ENTIDAD–\nRELACIÓN" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
         <a-entity position="6 0 5">
-          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#7A7568"></a-box>
-          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#D5D0C8"></a-box>
-          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#7A7568"></a-box>
-          <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0FFE8; opacity: 0.1; transparent: true; side: double; metalness: 0.85; roughness: 0.15"></a-box>
-
+          <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
+          <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
+          <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3550"></a-box>
+          <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
+          <a-text value="ORM" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
 
-        <!-- ── Marcos ── -->
-        <a-entity position="-4 3.5 -9.85">
-          <a-box width="2.8" height="2" depth="0.12" color="#5A6B5A"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#1A2818"></a-plane>
-        </a-entity>
-        <a-entity position="4 3.5 -9.85">
-          <a-box width="2.8" height="2" depth="0.12" color="#5A6B5A"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#1A2818"></a-plane>
-        </a-entity>
-        <a-entity position="-9.85 3.5 -4" rotation="0 90 0">
-          <a-box width="2.8" height="2" depth="0.12" color="#5A6B5A"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#1A2818"></a-plane>
-        </a-entity>
-        <a-entity position="-9.85 3.5 4" rotation="0 90 0">
-          <a-box width="2.8" height="2" depth="0.12" color="#5A6B5A"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#1A2818"></a-plane>
-        </a-entity>
+        <!-- Info cube + display -->
+        <a-box position="0 1 -2.5" width="0.8" height="0.8" depth="0.8" color="#4ccccc" info-cube="room: bd" btn-hover></a-box>
+        <a-text class="info-cube-label" position="0 1.8 -2.5" value="Haz clic para explorar\n4 temas" align="center" color="#4ccccc" width="2.5"></a-text>
+        <a-plane class="dark-overlay" visible="false" position="0 3 -9.68" width="18.5" height="5.4" material="color: #040A14; opacity: 0.96; transparent: true; shader: flat"></a-plane>
+        <a-plane class="topic-image" visible="false" width="5" height="3.75" material="shader: flat"></a-plane>
+        <a-text class="topic-title" visible="false" align="center" color="#38BDF8" width="7"></a-text>
+        <a-text class="topic-text" visible="false" align="center" color="#CCCCCC" width="6.5"></a-text>
 
-        <!-- ── Panel de navegación ── -->
+        <!-- Panel de navegación -->
         <a-entity position="9.85 3 0" rotation="0 -90 0">
-          <a-plane width="3.2" height="3.8" color="#0D1A10" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
-          <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#2E8B57" width="3.5"></a-text>
+          <a-plane width="3.2" height="3.8" color="#0D1A25" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
+          <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#38BDF8" width="3.5"></a-text>
           <a-box position="0 0.4 0" width="2.4" height="0.7" depth="0.06" color="#2E7D32"
-                 teleport-on-click="to: 0 22.6 0; label: Piso 4 — Sala Estelar" btn-hover>
+                 teleport-on-click="to: 0 22.6 0; label: Piso 4 — Arquitectura de Software" btn-hover>
             <a-text value="SUBIR  ▲" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
           <a-box position="0 -0.6 0" width="2.4" height="0.7" depth="0.06" color="#C62828"
-                 teleport-on-click="to: 0 8.6 0; label: Piso 2 — Sala Moderna" btn-hover>
+                 teleport-on-click="to: 0 8.6 0; label: Piso 2 — Desarrollo Web" btn-hover>
             <a-text value="BAJAR  ▼" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
         </a-entity>
@@ -547,41 +571,48 @@
 
 
       <!-- ============================================================
-           PISO 4 — SALA ESTELAR
-           Tonos oscuros: púrpura profundo, negro, acentos luminosos
-           Y = 21  →  techo Y = 27
+           PISO 4 — ARQUITECTURA DE SOFTWARE
+           Púrpura/oscuro
+           Y = 21 → techo Y = 27
            ============================================================ -->
       <a-entity id="floor-4" position="0 21 0">
 
-        <!-- Suelo -->
         <a-plane position="0 0.01 0" rotation="-90 0 0" width="20" height="20" color="#0D0D1A"></a-plane>
-        <!-- Techo -->
         <a-plane position="0 6 0" rotation="90 0 0" width="20" height="20" color="#0A0A15"></a-plane>
-
-        <!-- Paredes interiores -->
         <a-plane position="0 3 -10" width="20" height="6" color="#1E1235"></a-plane>
         <a-plane position="0 3 10" rotation="0 180 0" width="20" height="6" color="#1E1235"></a-plane>
         <a-plane position="-10 3 0" rotation="0 90 0" width="20" height="6" color="#18102E"></a-plane>
         <a-plane position="10 3 0" rotation="0 -90 0" width="20" height="6" color="#18102E"></a-plane>
 
         <!-- Zócalos -->
-        <a-box position="0 0.15 -9.95" width="20" height="0.3" depth="0.1" color="#2A1845"></a-box>
-        <a-box position="0 0.15 9.95" width="20" height="0.3" depth="0.1" color="#2A1845"></a-box>
-        <a-box position="-9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#2A1845"></a-box>
-        <a-box position="9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#2A1845"></a-box>
+        <a-box position="0 0.15 -9.95" width="20" height="0.3" depth="0.1" color="#6A0DAD" material="emissive: #6A0DAD; emissiveIntensity: 0.3"></a-box>
+        <a-box position="0 0.15 9.95" width="20" height="0.3" depth="0.1" color="#6A0DAD" material="emissive: #6A0DAD; emissiveIntensity: 0.3"></a-box>
+        <a-box position="-9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#6A0DAD" material="emissive: #6A0DAD; emissiveIntensity: 0.3"></a-box>
+        <a-box position="9.95 0.15 0" width="0.1" height="0.3" depth="20" color="#6A0DAD" material="emissive: #6A0DAD; emissiveIntensity: 0.3"></a-box>
 
-        <!-- Moldura superior (luminosa) -->
-        <a-box position="0 5.85 -9.95" width="20" height="0.12" depth="0.12" color="#6A0DAD" material="emissive: #6A0DAD; emissiveIntensity: 0.4"></a-box>
-        <a-box position="0 5.85 9.95" width="20" height="0.12" depth="0.12" color="#6A0DAD" material="emissive: #6A0DAD; emissiveIntensity: 0.4"></a-box>
-        <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#6A0DAD" material="emissive: #6A0DAD; emissiveIntensity: 0.4"></a-box>
-        <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#6A0DAD" material="emissive: #6A0DAD; emissiveIntensity: 0.4"></a-box>
+        <!-- Moldura -->
+        <a-box position="0 5.85 -9.95" width="20" height="0.12" depth="0.12" color="#B060FF" material="emissive: #B060FF; emissiveIntensity: 0.4"></a-box>
+        <a-box position="0 5.85 9.95" width="20" height="0.12" depth="0.12" color="#B060FF" material="emissive: #B060FF; emissiveIntensity: 0.4"></a-box>
+        <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#B060FF" material="emissive: #B060FF; emissiveIntensity: 0.4"></a-box>
+        <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#B060FF" material="emissive: #B060FF; emissiveIntensity: 0.4"></a-box>
 
-        <!-- Título -->
-        <a-text value="PISO 4\nSALA ESTELAR" position="0 5 -9.85" align="center" color="#B060FF" width="5"></a-text>
+        <a-text value="PISO 4\nARQUITECTURA DE SOFTWARE" position="0 5 -9.85" align="center" color="#B060FF" width="5"></a-text>
 
+        <!-- Decoración: UML y código en paredes -->
+        <a-text value="class Animal {\n  mover()\n  comer()\n}" position="-9.88 3.5 -4" rotation="0 90 0" align="center" color="#B060FF" width="2.5" opacity="0.5"></a-text>
+        <a-text value="public static void\nmain(String[] args)\nSystem.out.println()" position="-9.88 3.5 4" rotation="0 90 0" align="center" color="#8040CC" width="2.5" opacity="0.5"></a-text>
+        <a-text value="INICIO\nLEER dato\nSI dato > 0\n  MOSTRAR resultado\nFIN" position="4 4 -9.88" align="center" color="#B060FF" width="3" opacity="0.4"></a-text>
 
+        <!-- Diagrama UML en pared trasera -->
+        <a-box position="-2 3.5 -9.85" width="2" height="1.2" depth="0.1" color="#2A1845"></a-box>
+        <a-box position="-2 4.2 -9.82" width="1.8" height="0.04" depth="0.06" color="#B060FF" material="emissive: #B060FF; emissiveIntensity: 0.3"></a-box>
+        <a-text value="Clase Base" position="-2 4.5 -9.78" align="center" color="#B060FF" width="2"></a-text>
+        <a-box position="2 3.5 -9.85" width="2" height="1.2" depth="0.1" color="#2A1845"></a-box>
+        <a-box position="2 4.2 -9.82" width="1.8" height="0.04" depth="0.06" color="#B060FF" material="emissive: #B060FF; emissiveIntensity: 0.3"></a-box>
+        <a-text value="SubClase" position="2 4.5 -9.78" align="center" color="#B060FF" width="2"></a-text>
+        <a-box position="0 3.5 -9.83" width="2" height="0.04" depth="0.04" color="#8040CC" material="emissive: #8040CC; emissiveIntensity: 0.3"></a-box>
 
-        <!-- ── Estrellas en el techo (sin animaciones) ── -->
+        <!-- Estrellas en el techo -->
         <a-sphere position="-8 5.9 -7" radius="0.06" material="shader: flat; color: #FFFFFF"></a-sphere>
         <a-sphere position="5 5.85 -3" radius="0.05" material="shader: flat; color: #E0E0FF"></a-sphere>
         <a-sphere position="-3 5.9 8" radius="0.07" material="shader: flat; color: #FFFFFF"></a-sphere>
@@ -603,60 +634,50 @@
         <a-sphere position="0 5.92 0" radius="0.08" material="shader: flat; color: #FFFFFF"></a-sphere>
         <a-sphere position="5 5.87 -9" radius="0.05" material="shader: flat; color: #D8D8FF"></a-sphere>
 
-        <!-- ── Vitrinas ── -->
+        <!-- Vitrinas -->
         <a-entity position="-6 0 -6">
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#2D1B4E"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0D0FF; opacity: 0.1; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
-
+          <a-text value="OOP" position="0 2.8 0" align="center" color="#B060FF" width="3"></a-text>
         </a-entity>
         <a-entity position="6 0 -6">
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#2D1B4E"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0D0FF; opacity: 0.1; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
-
+          <a-text value="JAVA" position="0 2.8 0" align="center" color="#FF6B35" width="3"></a-text>
         </a-entity>
         <a-entity position="-6 0 5">
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#2D1B4E"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0D0FF; opacity: 0.1; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
-
+          <a-text value="TIPOS DE\nARQUITECTURA" position="0 2.8 0" align="center" color="#B060FF" width="3"></a-text>
         </a-entity>
         <a-entity position="6 0 5">
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#2D1B4E"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0D0FF; opacity: 0.1; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
-
+          <a-text value="PSEUDOCÓDIGO" position="0 2.8 0" align="center" color="#B060FF" width="3"></a-text>
         </a-entity>
 
-        <!-- ── Marcos ── -->
-        <a-entity position="-4 3.5 -9.85">
-          <a-box width="2.8" height="2" depth="0.12" color="#2A1845"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#0A0510"></a-plane>
-        </a-entity>
-        <a-entity position="4 3.5 -9.85">
-          <a-box width="2.8" height="2" depth="0.12" color="#2A1845"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#0A0510"></a-plane>
-        </a-entity>
-        <a-entity position="-9.85 3.5 -4" rotation="0 90 0">
-          <a-box width="2.8" height="2" depth="0.12" color="#2A1845"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#0A0510"></a-plane>
-        </a-entity>
-        <a-entity position="-9.85 3.5 4" rotation="0 90 0">
-          <a-box width="2.8" height="2" depth="0.12" color="#2A1845"></a-box>
-          <a-plane position="0 0 0.07" width="2.4" height="1.6" color="#0A0510"></a-plane>
-        </a-entity>
+        <!-- Info cube + display -->
+        <a-box position="0 1 -2.5" width="0.8" height="0.8" depth="0.8" color="#4ccccc" info-cube="room: arq" btn-hover></a-box>
+        <a-text class="info-cube-label" position="0 1.8 -2.5" value="Haz clic para explorar\n4 temas" align="center" color="#4ccccc" width="2.5"></a-text>
+        <a-plane class="dark-overlay" visible="false" position="0 3 -9.68" width="18.5" height="5.4" material="color: #08030F; opacity: 0.96; transparent: true; shader: flat"></a-plane>
+        <a-plane class="topic-image" visible="false" width="5" height="3.75" material="shader: flat"></a-plane>
+        <a-text class="topic-title" visible="false" align="center" color="#B060FF" width="7"></a-text>
+        <a-text class="topic-text" visible="false" align="center" color="#CCCCCC" width="6.5"></a-text>
 
-        <!-- ── Panel de navegación ── -->
+        <!-- Panel de navegación -->
         <a-entity position="9.85 3 0" rotation="0 -90 0">
           <a-plane width="3.2" height="3.8" color="#0A0515" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
           <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#B060FF" width="3.5"></a-text>
           <a-box position="0 0.4 0" width="2.4" height="0.7" depth="0.06" color="#C62828"
-                 teleport-on-click="to: 0 15.6 0; label: Piso 3 — Sala Natural" btn-hover>
+                 teleport-on-click="to: 0 15.6 0; label: Piso 3 — Base de Datos" btn-hover>
             <a-text value="BAJAR  ▼" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
         </a-entity>
