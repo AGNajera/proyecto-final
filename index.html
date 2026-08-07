@@ -45,7 +45,8 @@
       AFRAME.registerComponent('teleport-on-click', {
         schema: {
           to:    { type: 'vec3' },
-          label: { type: 'string', default: '' }
+          label: { type: 'string', default: '' },
+          room:  { type: 'string', default: '' }
         },
         init: function () {
           var data = this.data;
@@ -53,106 +54,142 @@
           this.el.addEventListener('click', function () {
             var cam = document.querySelector('#main-camera');
             cam.setAttribute('position', data.to);
-          });
-        }
-      });
-
-      /* ============================================================
-         COMPONENTE: cube-guide
-         Cubo acompañante exterior
-         ============================================================ */
-      AFRAME.registerComponent('cube-guide', {
-        init: function () {
-          var el = this.el;
-          var parent = el.parentEl;
-          var step = 0;
-          el.classList.add('clickable');
-          el.addEventListener('click', function () {
-            var textEl = parent.querySelector('#cube-text');
-            if (step === 0) {
-              parent.setAttribute('position', '0 0.55 14.5');
-              if (textEl) textEl.setAttribute('text', 'value', 'Haz clic para entrar al museo');
-              step = 1;
-            } else if (step === 1) {
-              var cam = document.querySelector('#main-camera');
-              cam.setAttribute('position', '0 1.6 0');
-              parent.setAttribute('visible', false);
-              step = 2;
+            var cube = document.querySelector('#museum-cube');
+            if (cube && cube.components['museum-cube'] && data.room) {
+              cube.components['museum-cube'].setRoom(data.room);
             }
           });
         }
       });
 
       /* ============================================================
-         COMPONENTE: info-cube
-         Cubo informativo dentro de cada habitación
+         COMPONENTE: museum-cube
+         Un único cubo para entrada, navegación y temas
          ============================================================ */
-      AFRAME.registerComponent('info-cube', {
-        schema: { room: { type: 'string' } },
+      AFRAME.registerComponent('museum-cube', {
         init: function () {
-          var el = this.el;
-          var room = this.data.room;
-          var topics = roomTopics[room];
-          if (!topics) return;
-          var current = -1;
-          var floorEntity = el.parentEl;
-          var overlay = floorEntity.querySelector('.dark-overlay');
-          var imgPlane = floorEntity.querySelector('.topic-image');
-          var textPanel = floorEntity.querySelector('.topic-text');
-          var titleText = floorEntity.querySelector('.topic-title');
-          var guideText = floorEntity.querySelector('.info-cube-label');
-          var roomY = floorEntity.object3D ? floorEntity.object3D.position.y : 0;
+          this.container = this.el.parentEl;
+          this.guideText = this.container.querySelector('#cube-text');
+          this.phase = 'welcome';
+          this.room = '';
+          this.current = -1;
+          this.el.classList.add('clickable');
+          this.el.addEventListener('click', this.handleClick.bind(this));
+        },
 
-          el.classList.add('clickable');
+        roomConfig: function (room) {
+          var configs = {
+            so:  { floor: '#floor-1', y: 0 },
+            web: { floor: '#floor-2', y: 7 },
+            bd:  { floor: '#floor-3', y: 14 },
+            arq: { floor: '#floor-4', y: 21 }
+          };
+          return configs[room];
+        },
 
-          el.addEventListener('click', function () {
-            roomY = floorEntity.object3D ? floorEntity.object3D.position.y : roomY;
-            current++;
-            if (current >= topics.length) {
-              current = -1;
-              if (overlay) overlay.setAttribute('visible', false);
-              if (imgPlane) imgPlane.setAttribute('visible', false);
-              if (textPanel) textPanel.setAttribute('visible', false);
-              if (titleText) titleText.setAttribute('visible', false);
-              if (guideText) {
-                guideText.setAttribute('text', 'value', 'Haz clic para explorar\n4 temas');
-                guideText.setAttribute('visible', true);
-              }
-              var cam = document.querySelector('#main-camera');
-              cam.setAttribute('position', { x: 0, y: roomY + 1.6, z: 0 });
-              return;
-            }
-            var t = topics[current];
-            var cam = document.querySelector('#main-camera');
-            cam.setAttribute('position', { x: 0, y: roomY + 1.6, z: 1.5 });
+        panels: function (room) {
+          var config = this.roomConfig(room);
+          if (!config) return null;
+          var floor = document.querySelector(config.floor);
+          return {
+            config: config,
+            overlay: floor.querySelector('.dark-overlay'),
+            image: floor.querySelector('.topic-image'),
+            text: floor.querySelector('.topic-text'),
+            title: floor.querySelector('.topic-title')
+          };
+        },
 
-            if (overlay) overlay.setAttribute('visible', true);
-            if (imgPlane) {
-              imgPlane.setAttribute('position', { x: -4.5, y: 3.05, z: -9.48 });
-              if (t.img) {
-                imgPlane.setAttribute('material', 'src', t.img);
-                imgPlane.setAttribute('visible', true);
-              } else {
-                imgPlane.setAttribute('visible', false);
-              }
-            }
-            if (titleText) {
-              titleText.setAttribute('position', { x: t.img ? 2.3 : 0, y: 4.65, z: -9.46 });
-              titleText.setAttribute('text', 'value', (current + 1) + ' / ' + topics.length + '  ·  ' + t.title);
-              titleText.setAttribute('text', 'width', t.img ? 7 : 10);
-              titleText.setAttribute('visible', true);
-            }
-            if (textPanel) {
-              textPanel.setAttribute('position', { x: t.img ? 2.3 : 0, y: 2.75, z: -9.46 });
-              textPanel.setAttribute('text', 'value', t.info);
-              textPanel.setAttribute('text', 'width', t.img ? 6.5 : 9);
-              textPanel.setAttribute('visible', true);
-            }
-            if (guideText) {
-              guideText.setAttribute('text', 'value', current === topics.length - 1 ? 'Haz clic para cerrar' : 'Haz clic para el siguiente tema');
-              guideText.setAttribute('visible', false);
-            }
-          });
+        closeDisplay: function () {
+          var display = this.panels(this.room);
+          if (!display) return;
+          display.overlay.setAttribute('visible', false);
+          display.image.setAttribute('visible', false);
+          display.text.setAttribute('visible', false);
+          display.title.setAttribute('visible', false);
+        },
+
+        setRoom: function (room) {
+          this.closeDisplay();
+          this.current = -1;
+          this.container.setAttribute('visible', true);
+
+          if (room === 'exterior') {
+            this.room = '';
+            this.phase = 'entrance';
+            this.container.setAttribute('position', '0 0.9 11.4');
+            this.el.setAttribute('width', 1);
+            this.el.setAttribute('height', 1);
+            this.el.setAttribute('depth', 1);
+            this.guideText.setAttribute('position', '0 1.5 0');
+            this.guideText.setAttribute('text', 'value', 'Haz clic para entrar al museo');
+            this.guideText.setAttribute('text', 'width', 4);
+            this.guideText.setAttribute('visible', true);
+            return;
+          }
+
+          var config = this.roomConfig(room);
+          if (!config) return;
+          this.room = room;
+          this.phase = 'room';
+          this.container.setAttribute('position', { x: 0, y: config.y + 1, z: -2.5 });
+          this.el.setAttribute('width', 0.8);
+          this.el.setAttribute('height', 0.8);
+          this.el.setAttribute('depth', 0.8);
+          this.guideText.setAttribute('position', '0 0.8 0');
+          this.guideText.setAttribute('text', 'value', 'Haz clic para explorar\n4 temas');
+          this.guideText.setAttribute('text', 'width', 2.5);
+          this.guideText.setAttribute('visible', true);
+        },
+
+        handleClick: function () {
+          if (this.phase === 'welcome') {
+            this.container.setAttribute('position', '0 0.9 11.4');
+            this.guideText.setAttribute('text', 'value', 'Haz clic para entrar al museo');
+            this.guideText.setAttribute('text', 'width', 4);
+            this.phase = 'entrance';
+            return;
+          }
+
+          if (this.phase === 'entrance') {
+            document.querySelector('#main-camera').setAttribute('position', '0 1.6 0');
+            this.setRoom('so');
+            return;
+          }
+
+          if (this.phase === 'room') this.showNextTopic();
+        },
+
+        showNextTopic: function () {
+          var topics = roomTopics[this.room];
+          var display = this.panels(this.room);
+          if (!topics || !display) return;
+
+          this.current++;
+          if (this.current >= topics.length) {
+            this.current = -1;
+            this.closeDisplay();
+            this.guideText.setAttribute('visible', true);
+            this.guideText.setAttribute('text', 'value', 'Haz clic para explorar\n4 temas');
+            document.querySelector('#main-camera').setAttribute('position', { x: 0, y: display.config.y + 1.6, z: 0 });
+            return;
+          }
+
+          var topic = topics[this.current];
+          document.querySelector('#main-camera').setAttribute('position', { x: 0, y: display.config.y + 1.6, z: 1.5 });
+          display.overlay.setAttribute('visible', true);
+          display.image.setAttribute('position', { x: -4.5, y: 3.05, z: -9.48 });
+          display.image.setAttribute('material', 'src', topic.img);
+          display.image.setAttribute('visible', true);
+          display.title.setAttribute('position', { x: 2.3, y: 4.65, z: -9.46 });
+          display.title.setAttribute('text', 'value', (this.current + 1) + ' / ' + topics.length + '  ·  ' + topic.title);
+          display.title.setAttribute('text', 'width', 7);
+          display.title.setAttribute('visible', true);
+          display.text.setAttribute('position', { x: 2.3, y: 2.75, z: -9.46 });
+          display.text.setAttribute('text', 'value', topic.info);
+          display.text.setAttribute('text', 'width', 6.5);
+          display.text.setAttribute('visible', true);
+          this.guideText.setAttribute('visible', false);
         }
       });
 
@@ -274,7 +311,7 @@
            ZONA DE BIENVENIDA
            ============================================================ -->
       <a-entity id="welcome-area" position="0 1.5 30">
-        <a-box position="0 0 0" width="1" height="1" depth="1" color="#4ccccc" cube-guide btn-hover></a-box>
+        <a-box id="museum-cube" position="0 0 0" width="1" height="1" depth="1" color="#4ccccc" museum-cube btn-hover></a-box>
         <a-entity id="cube-text" position="0 1.5 0" text="value: Bienvenido al museo de Sistemas Computacionales!; width: 6; color: #4ccccc; align: center;"></a-entity>
       </a-entity>
 
@@ -348,9 +385,7 @@
           <a-text value="CPU" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
 
-        <!-- Info cube + display system -->
-        <a-box position="0 1 -2.5" width="0.8" height="0.8" depth="0.8" color="#4ccccc" info-cube="room: so" btn-hover></a-box>
-        <a-text class="info-cube-label" position="0 1.8 -2.5" value="Haz clic para explorar\n4 temas" align="center" color="#4ccccc" width="2.5"></a-text>
+        <!-- Display del cubo único -->
         <a-plane class="dark-overlay" visible="false" position="0 3 -9.68" width="18.5" height="5.4" material="color: #020802; opacity: 0.96; transparent: true; shader: flat"></a-plane>
         <a-plane class="topic-image" visible="false" width="5" height="3.75" material="shader: flat"></a-plane>
         <a-text class="topic-title" visible="false" align="center" color="#00FF41" width="7"></a-text>
@@ -361,11 +396,11 @@
           <a-plane width="3.2" height="3.8" color="#0A150A" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
           <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#00FF41" width="3.5"></a-text>
           <a-box position="0 0.4 0" width="2.4" height="0.7" depth="0.06" color="#2E7D32"
-                 teleport-on-click="to: 0 8.6 0; label: Piso 2 — Desarrollo Web" btn-hover>
+                 teleport-on-click="to: 0 8.6 0; label: Piso 2 — Desarrollo Web; room: web" btn-hover>
             <a-text value="SUBIR  ▲" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
           <a-box position="0 -0.6 0" width="2.4" height="0.7" depth="0.06" color="#8B4513"
-                 teleport-on-click="to: 0 1.6 32; label: Exterior" btn-hover>
+                 teleport-on-click="to: 0 1.6 32; label: Exterior; room: exterior" btn-hover>
             <a-text value="SALIR  ◄" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
         </a-entity>
@@ -443,9 +478,7 @@
           <a-text value="MANIPULACIÓN\nDEL DOM" position="0 2.8 0" align="center" color="#4A90D9" width="3"></a-text>
         </a-entity>
 
-        <!-- Info cube + display -->
-        <a-box position="0 1 -2.5" width="0.8" height="0.8" depth="0.8" color="#4ccccc" info-cube="room: web" btn-hover></a-box>
-        <a-text class="info-cube-label" position="0 1.8 -2.5" value="Haz clic para explorar\n4 temas" align="center" color="#4ccccc" width="2.5"></a-text>
+        <!-- Display del cubo único -->
         <a-plane class="dark-overlay" visible="false" position="0 3 -9.68" width="18.5" height="5.4" material="color: #050914; opacity: 0.96; transparent: true; shader: flat"></a-plane>
         <a-plane class="topic-image" visible="false" width="5" height="3.75" material="shader: flat"></a-plane>
         <a-text class="topic-title" visible="false" align="center" color="#FF6B35" width="7"></a-text>
@@ -456,11 +489,11 @@
           <a-plane width="3.2" height="3.8" color="#0D1520" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
           <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#4A90D9" width="3.5"></a-text>
           <a-box position="0 0.4 0" width="2.4" height="0.7" depth="0.06" color="#2E7D32"
-                 teleport-on-click="to: 0 15.6 0; label: Piso 3 — Base de Datos" btn-hover>
+                 teleport-on-click="to: 0 15.6 0; label: Piso 3 — Base de Datos; room: bd" btn-hover>
             <a-text value="SUBIR  ▲" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
           <a-box position="0 -0.6 0" width="2.4" height="0.7" depth="0.06" color="#C62828"
-                 teleport-on-click="to: 0 1.6 0; label: Piso 1 — Sistemas Operativos" btn-hover>
+                 teleport-on-click="to: 0 1.6 0; label: Piso 1 — Sistemas Operativos; room: so" btn-hover>
             <a-text value="BAJAR  ▼" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
         </a-entity>
@@ -494,9 +527,9 @@
         <a-box position="-9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.3"></a-box>
         <a-box position="9.95 5.85 0" width="0.12" height="0.12" depth="20" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.3"></a-box>
 
-        <a-text value="PISO 3\nBASE DE DATOS" position="0 5 -9.85" align="center" color="#38BDF8" width="5"></a-text>
+        <a-text value="PISO 3\nBASE DE DATOS" position="0 5.15 -9.85" align="center" color="#38BDF8" width="5"></a-text>
 
-        <!-- Decoración: cilindros DB en esquinas -->
+        <!-- Decoración original: cilindros DB en esquinas -->
         <a-cylinder position="-8.5 1.5 -8.5" radius="0.5" height="3" color="#2A4060" material="emissive: #1A3050; emissiveIntensity: 0.15"></a-cylinder>
         <a-cylinder position="-8.5 3.1 -8.5" radius="0.55" height="0.15" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.2"></a-cylinder>
         <a-cylinder position="8.5 1.5 -8.5" radius="0.5" height="3" color="#2A4060" material="emissive: #1A3050; emissiveIntensity: 0.15"></a-cylinder>
@@ -506,16 +539,21 @@
         <a-text value="SELECT * FROM usuarios\nWHERE activo = true\nORDER BY nombre;" position="-9.88 3.5 -4" rotation="0 90 0" align="center" color="#38BDF8" width="2.8" opacity="0.5"></a-text>
         <a-text value="INSERT INTO datos\nVALUES (id, nombre)\nJOIN tablas ON id;" position="-9.88 3.5 4" rotation="0 90 0" align="center" color="#4A90D9" width="2.8" opacity="0.5"></a-text>
 
-        <!-- Tabla en pared trasera -->
-        <a-box position="0 3.5 -9.85" width="5" height="3" depth="0.12" color="#2A3550"></a-box>
-        <a-box position="0 4.6 -9.82" width="4.6" height="0.06" depth="0.06" color="#38BDF8" material="emissive: #38BDF8; emissiveIntensity: 0.3"></a-box>
-        <a-box position="0 3.8 -9.82" width="4.6" height="0.04" depth="0.06" color="#4A90D9" opacity="0.5"></a-box>
-        <a-box position="0 3.2 -9.82" width="4.6" height="0.04" depth="0.06" color="#4A90D9" opacity="0.5"></a-box>
-        <a-box position="-1.2 3.9 -9.82" width="0.04" height="2.2" depth="0.06" color="#4A90D9" opacity="0.5"></a-box>
-        <a-box position="1.2 3.9 -9.82" width="0.04" height="2.2" depth="0.06" color="#4A90D9" opacity="0.5"></a-box>
-        <a-text value="ID | NOMBRE | DATOS" position="0 4.9 -9.78" align="center" color="#38BDF8" width="2.5"></a-text>
+        <!-- Se conserva el diagrama entidad–relación corregido -->
+        <a-entity position="0 3.55 -9.78">
+          <a-box position="-4 0 0" width="2.5" height="1.5" depth="0.12" color="#2A4060" material="emissive: #1A3050; emissiveIntensity: 0.2"></a-box>
+          <a-text value="USUARIOS\n──────────\nid_usuario  PK\nnombre\ncorreo" position="-4 0.2 0.08" align="center" color="#D0E8FF" width="2.6"></a-text>
+          <a-box position="4 0 0" width="2.5" height="1.5" depth="0.12" color="#2A4060" material="emissive: #1A3050; emissiveIntensity: 0.2"></a-box>
+          <a-text value="PEDIDOS\n──────────\nid_pedido  PK\nid_usuario  FK\ntotal" position="4 0.2 0.08" align="center" color="#D0E8FF" width="2.6"></a-text>
+          <a-box position="0 0 0.02" width="1.35" height="1.35" depth="0.1" rotation="0 0 45" color="#2E7892" material="emissive: #1687A7; emissiveIntensity: 0.2"></a-box>
+          <a-text value="REALIZA" position="0 0 0.12" align="center" color="#FFFFFF" width="2.1"></a-text>
+          <a-box position="-2.25 0 0.04" width="2.2" height="0.055" depth="0.055" color="#67E8F9" material="emissive: #22D3EE; emissiveIntensity: 0.35"></a-box>
+          <a-box position="2.25 0 0.04" width="2.2" height="0.055" depth="0.055" color="#67E8F9" material="emissive: #22D3EE; emissiveIntensity: 0.35"></a-box>
+          <a-text value="1" position="-1.25 0.28 0.1" align="center" color="#FDE68A" width="1.5"></a-text>
+          <a-text value="N" position="1.25 0.28 0.1" align="center" color="#FDE68A" width="1.5"></a-text>
+        </a-entity>
 
-        <!-- Vitrinas -->
+        <!-- Vitrinas originales -->
         <a-entity position="-6 0 -6">
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
@@ -545,9 +583,7 @@
           <a-text value="ORM" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
 
-        <!-- Info cube + display -->
-        <a-box position="0 1 -2.5" width="0.8" height="0.8" depth="0.8" color="#4ccccc" info-cube="room: bd" btn-hover></a-box>
-        <a-text class="info-cube-label" position="0 1.8 -2.5" value="Haz clic para explorar\n4 temas" align="center" color="#4ccccc" width="2.5"></a-text>
+        <!-- Display del cubo único -->
         <a-plane class="dark-overlay" visible="false" position="0 3 -9.68" width="18.5" height="5.4" material="color: #040A14; opacity: 0.96; transparent: true; shader: flat"></a-plane>
         <a-plane class="topic-image" visible="false" width="5" height="3.75" material="shader: flat"></a-plane>
         <a-text class="topic-title" visible="false" align="center" color="#38BDF8" width="7"></a-text>
@@ -558,11 +594,11 @@
           <a-plane width="3.2" height="3.8" color="#0D1A25" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
           <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#38BDF8" width="3.5"></a-text>
           <a-box position="0 0.4 0" width="2.4" height="0.7" depth="0.06" color="#2E7D32"
-                 teleport-on-click="to: 0 22.6 0; label: Piso 4 — Arquitectura de Software" btn-hover>
+                 teleport-on-click="to: 0 22.6 0; label: Piso 4 — Arquitectura de Software; room: arq" btn-hover>
             <a-text value="SUBIR  ▲" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
           <a-box position="0 -0.6 0" width="2.4" height="0.7" depth="0.06" color="#C62828"
-                 teleport-on-click="to: 0 8.6 0; label: Piso 2 — Desarrollo Web" btn-hover>
+                 teleport-on-click="to: 0 8.6 0; label: Piso 2 — Desarrollo Web; room: web" btn-hover>
             <a-text value="BAJAR  ▼" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
         </a-entity>
@@ -664,9 +700,7 @@
           <a-text value="PSEUDOCÓDIGO" position="0 2.8 0" align="center" color="#B060FF" width="3"></a-text>
         </a-entity>
 
-        <!-- Info cube + display -->
-        <a-box position="0 1 -2.5" width="0.8" height="0.8" depth="0.8" color="#4ccccc" info-cube="room: arq" btn-hover></a-box>
-        <a-text class="info-cube-label" position="0 1.8 -2.5" value="Haz clic para explorar\n4 temas" align="center" color="#4ccccc" width="2.5"></a-text>
+        <!-- Display del cubo único -->
         <a-plane class="dark-overlay" visible="false" position="0 3 -9.68" width="18.5" height="5.4" material="color: #08030F; opacity: 0.96; transparent: true; shader: flat"></a-plane>
         <a-plane class="topic-image" visible="false" width="5" height="3.75" material="shader: flat"></a-plane>
         <a-text class="topic-title" visible="false" align="center" color="#B060FF" width="7"></a-text>
@@ -677,7 +711,7 @@
           <a-plane width="3.2" height="3.8" color="#0A0515" material="opacity: 0.92; transparent: true" position="0 0 -0.02"></a-plane>
           <a-text value="NAVEGACIÓN" position="0 1.4 0" align="center" color="#B060FF" width="3.5"></a-text>
           <a-box position="0 0.4 0" width="2.4" height="0.7" depth="0.06" color="#C62828"
-                 teleport-on-click="to: 0 15.6 0; label: Piso 3 — Base de Datos" btn-hover>
+                 teleport-on-click="to: 0 15.6 0; label: Piso 3 — Base de Datos; room: bd" btn-hover>
             <a-text value="BAJAR  ▼" position="0 0 0.04" align="center" color="#FFFFFF" width="3.5"></a-text>
           </a-box>
         </a-entity>
