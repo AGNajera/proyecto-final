@@ -374,6 +374,16 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
+          <!-- Kernel: núcleo rodeado por anillos de procesos -->
+          <a-entity position="0 1.28 0"
+                    animation="property: position; to: 0 1.36 0; dir: alternate; dur: 2000; easing: easeInOutSine; loop: true">
+            <a-sphere position="0 0.34 0" radius="0.16" material="color: #00FF41; emissive: #00AA30; emissiveIntensity: 0.45; metalness: 0.35"></a-sphere>
+            <a-torus position="0 0.34 0" radius="0.30" radius-tubular="0.018" rotation="90 0 0" color="#72FF96"></a-torus>
+            <a-torus position="0 0.34 0" radius="0.26" radius-tubular="0.014" rotation="0 90 25" color="#00CC33"></a-torus>
+            <a-sphere position="-0.30 0.34 0" radius="0.055" color="#D8FFE2"></a-sphere>
+            <a-sphere position="0.30 0.34 0" radius="0.055" color="#D8FFE2"></a-sphere>
+            <a-sphere position="0 0.64 0" radius="0.05" color="#D8FFE2"></a-sphere>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="KERNEL" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
@@ -381,7 +391,8 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
-          <a-obj-model src="#ram-obj" mtl="#ram-mtl" position="0 1.08 -0.004" rotation="-90 0 0" scale="0.0085 0.0085 0.0085"></a-obj-model>
+          <a-obj-model src="#ram-obj" mtl="#ram-mtl" position="0 1.654 -0.013" rotation="0 0 0" scale="0.0085 0.0085 0.0085"
+                       animation="property: position; to: 0 1.734 -0.013; dir: alternate; dur: 1800; easing: easeInOutSine; loop: true"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="MEMORIA RAM" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
@@ -389,7 +400,8 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
-          <a-obj-model src="#terminal-obj" mtl="#terminal-mtl" position="-0.022 1.08 0.006" rotation="-90 0 0" scale="0.0055 0.0055 0.0055"></a-obj-model>
+          <a-obj-model src="#terminal-obj" mtl="#terminal-mtl" position="-0.022 1.645 -0.020" rotation="0 0 0" scale="0.0055 0.0055 0.0055"
+                       animation="property: position; to: -0.022 1.725 -0.020; dir: alternate; dur: 2100; easing: easeInOutSine; loop: true"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="TERMINAL" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
@@ -397,7 +409,8 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
-          <a-obj-model src="#cpu-obj" mtl="#cpu-mtl" position="0.315 1.08 0.230" rotation="-90 0 0" scale="0.0085 0.0085 0.0085"></a-obj-model>
+          <a-obj-model src="#cpu-obj" mtl="#cpu-mtl" position="0.315 1.421 -0.027" rotation="0 0 0" scale="0.0085 0.0085 0.0085"
+                       animation="property: position; to: 0.315 1.501 -0.027; dir: alternate; dur: 1950; easing: easeInOutSine; loop: true"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="CPU" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
@@ -470,7 +483,8 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
-          <a-obj-model src="#html-obj" mtl="#html-mtl" position="-0.059 1.08 0.173" rotation="-90 0 0" scale="0.009 0.009 0.009"></a-obj-model>
+          <a-obj-model src="#html-obj" mtl="#html-mtl" position="0.024 1.627 -0.210" rotation="0 0 0" scale="0.012 0.012 0.012"
+                       animation="property: position; to: 0.024 1.707 -0.210; dir: alternate; dur: 1850; easing: easeInOutSine; loop: true"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
           <a-text value="HTML" position="0 2.8 0" align="center" color="#FF6B35" width="3"></a-text>
         </a-entity>
@@ -478,7 +492,8 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
-          <a-obj-model src="#css-obj" mtl="#css-mtl" position="0 1.08 -0.013" rotation="-90 0 0" scale="0.012 0.012 0.012"></a-obj-model>
+          <a-obj-model src="#css-obj" mtl="#css-mtl" position="0 1.663 -0.210" rotation="0 0 0" scale="0.012 0.012 0.012"
+                       animation="property: position; to: 0 1.743 -0.210; dir: alternate; dur: 2050; easing: easeInOutSine; loop: true"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
           <a-text value="CSS" position="0 2.8 0" align="center" color="#4A90D9" width="3"></a-text>
         </a-entity>
@@ -486,7 +501,8 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
-          <a-obj-model src="#js-obj" mtl="#js-mtl" position="0 1.08 -0.025" rotation="-90 0 0" scale="0.012 0.012 0.012"></a-obj-model>
+          <a-obj-model src="#js-obj" mtl="#js-mtl" position="0 1.675 -0.210" rotation="0 0 0" scale="0.012 0.012 0.012"
+                       animation="property: position; to: 0 1.755 -0.210; dir: alternate; dur: 1900; easing: easeInOutSine; loop: true"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
           <a-text value="JAVASCRIPT" position="0 2.8 0" align="center" color="#F0DB4F" width="3"></a-text>
         </a-entity>
@@ -494,6 +510,19 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
+          <!-- DOM: árbol jerárquico de nodos -->
+          <a-entity position="0 1.24 0"
+                    animation="property: position; to: 0 1.32 0; dir: alternate; dur: 2150; easing: easeInOutSine; loop: true">
+            <a-box position="0 0.66 0" width="0.28" height="0.14" depth="0.12" color="#FF6B35"></a-box>
+            <a-box position="-0.14 0.49 0" width="0.32" height="0.025" depth="0.025" rotation="0 0 32" color="#8BC7FF"></a-box>
+            <a-box position="0.14 0.49 0" width="0.32" height="0.025" depth="0.025" rotation="0 0 -32" color="#8BC7FF"></a-box>
+            <a-box position="-0.27 0.34 0" width="0.25" height="0.13" depth="0.12" color="#4A90D9"></a-box>
+            <a-box position="0.27 0.34 0" width="0.25" height="0.13" depth="0.12" color="#4A90D9"></a-box>
+            <a-box position="-0.27 0.19 0" width="0.025" height="0.18" depth="0.025" color="#8BC7FF"></a-box>
+            <a-box position="0.27 0.19 0" width="0.025" height="0.18" depth="0.025" color="#8BC7FF"></a-box>
+            <a-box position="-0.27 0.06 0" width="0.18" height="0.11" depth="0.10" color="#F0DB4F"></a-box>
+            <a-box position="0.27 0.06 0" width="0.18" height="0.11" depth="0.10" color="#F0DB4F"></a-box>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
           <a-text value="MANIPULACIÓN\nDEL DOM" position="0 2.8 0" align="center" color="#4A90D9" width="3"></a-text>
         </a-entity>
@@ -578,6 +607,16 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3550"></a-box>
+          <!-- Relaciones: tablas conectadas -->
+          <a-entity position="0 1.27 0"
+                    animation="property: position; to: 0 1.35 0; dir: alternate; dur: 2050; easing: easeInOutSine; loop: true">
+            <a-cylinder position="-0.27 0.34 0" radius="0.17" height="0.40" segments-radial="24" color="#38BDF8"></a-cylinder>
+            <a-torus position="-0.27 0.54 0" radius="0.17" radius-tubular="0.018" rotation="90 0 0" color="#D0F3FF"></a-torus>
+            <a-cylinder position="0.27 0.34 0" radius="0.17" height="0.40" segments-radial="24" color="#4A90D9"></a-cylinder>
+            <a-torus position="0.27 0.54 0" radius="0.17" radius-tubular="0.018" rotation="90 0 0" color="#D0F3FF"></a-torus>
+            <a-box position="0 0.35 0" width="0.30" height="0.035" depth="0.035" color="#FDE68A"></a-box>
+            <a-sphere position="0 0.35 0" radius="0.055" color="#FFFFFF"></a-sphere>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="RELACIONES" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
@@ -585,6 +624,14 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3550"></a-box>
+          <!-- Consultas SQL: consola de consulta -->
+          <a-entity position="0 1.24 0"
+                    animation="property: position; to: 0 1.32 0; dir: alternate; dur: 1900; easing: easeInOutSine; loop: true">
+            <a-box position="0 0.37 0" width="0.78" height="0.58" depth="0.14" color="#101827" material="metalness: 0.45; roughness: 0.35"></a-box>
+            <a-plane position="0 0.37 0.075" width="0.68" height="0.46" color="#07131D" material="emissive: #082A3A; emissiveIntensity: 0.3"></a-plane>
+            <a-text value="SELECT *\nFROM DATOS\nWHERE id = 1;" position="0 0.38 0.08" align="center" color="#67E8F9" width="1.25"></a-text>
+            <a-box position="0 0.04 0" width="0.32" height="0.06" depth="0.25" color="#2A4060"></a-box>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="CONSULTAS SQL" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
@@ -592,6 +639,17 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3550"></a-box>
+          <!-- Modelo ER: entidades y relación central -->
+          <a-entity position="0 1.27 0"
+                    animation="property: position; to: 0 1.35 0; dir: alternate; dur: 2200; easing: easeInOutSine; loop: true">
+            <a-box position="-0.31 0.38 0" width="0.29" height="0.24" depth="0.12" color="#38BDF8"></a-box>
+            <a-box position="0.31 0.38 0" width="0.29" height="0.24" depth="0.12" color="#4A90D9"></a-box>
+            <a-box position="0 0.38 0" width="0.19" height="0.19" depth="0.10" rotation="0 0 45" color="#FDE68A"></a-box>
+            <a-box position="-0.16 0.38 0" width="0.16" height="0.025" depth="0.025" color="#D0F3FF"></a-box>
+            <a-box position="0.16 0.38 0" width="0.16" height="0.025" depth="0.025" color="#D0F3FF"></a-box>
+            <a-sphere position="-0.31 0.68 0" radius="0.09" color="#7DD3FC"></a-sphere>
+            <a-box position="-0.31 0.54 0" width="0.025" height="0.16" depth="0.025" color="#D0F3FF"></a-box>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="MODELO ENTIDAD–\nRELACIÓN" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
@@ -599,6 +657,16 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3550"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1A2540"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3550"></a-box>
+          <!-- ORM: objetos traducidos a una base de datos -->
+          <a-entity position="0 1.25 0"
+                    animation="property: position; to: 0 1.33 0; dir: alternate; dur: 1980; easing: easeInOutSine; loop: true">
+            <a-cylinder position="-0.27 0.36 0" radius="0.18" height="0.42" segments-radial="24" color="#38BDF8"></a-cylinder>
+            <a-torus position="-0.27 0.57 0" radius="0.18" radius-tubular="0.018" rotation="90 0 0" color="#D0F3FF"></a-torus>
+            <a-box position="0.28 0.48 0" width="0.25" height="0.20" depth="0.20" color="#FDE68A"></a-box>
+            <a-box position="0.28 0.20 0" width="0.25" height="0.20" depth="0.20" color="#67E8F9"></a-box>
+            <a-box position="0.02 0.36 0" width="0.22" height="0.035" depth="0.035" color="#FFFFFF"></a-box>
+            <a-cone position="0.13 0.36 0" radius-bottom="0.07" radius-top="0" height="0.12" rotation="0 0 -90" color="#FFFFFF"></a-cone>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="ORM" position="0 2.8 0" align="center" color="#38BDF8" width="3"></a-text>
         </a-entity>
@@ -695,6 +763,19 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#2D1B4E"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A1028"></a-box>
+          <!-- OOP: objeto central y sus cuatro principios -->
+          <a-entity position="0 1.25 0"
+                    animation="property: position; to: 0 1.33 0; dir: alternate; dur: 2100; easing: easeInOutSine; loop: true">
+            <a-box position="0 0.38 0" width="0.28" height="0.28" depth="0.28" color="#B060FF" material="metalness: 0.35"></a-box>
+            <a-sphere position="-0.30 0.66 0" radius="0.09" color="#FF6B9D"></a-sphere>
+            <a-sphere position="0.30 0.66 0" radius="0.09" color="#67E8F9"></a-sphere>
+            <a-sphere position="-0.30 0.12 0" radius="0.09" color="#FDE68A"></a-sphere>
+            <a-sphere position="0.30 0.12 0" radius="0.09" color="#A7F3D0"></a-sphere>
+            <a-box position="-0.16 0.53 0" width="0.26" height="0.022" depth="0.022" rotation="0 0 -42" color="#E0D0FF"></a-box>
+            <a-box position="0.16 0.53 0" width="0.26" height="0.022" depth="0.022" rotation="0 0 42" color="#E0D0FF"></a-box>
+            <a-box position="-0.16 0.23 0" width="0.26" height="0.022" depth="0.022" rotation="0 0 42" color="#E0D0FF"></a-box>
+            <a-box position="0.16 0.23 0" width="0.26" height="0.022" depth="0.022" rotation="0 0 -42" color="#E0D0FF"></a-box>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0D0FF; opacity: 0.1; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="OOP" position="0 2.8 0" align="center" color="#B060FF" width="3"></a-text>
         </a-entity>
@@ -702,6 +783,15 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#2D1B4E"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A1028"></a-box>
+          <!-- Java: taza con vapor -->
+          <a-entity position="0 1.23 0"
+                    animation="property: position; to: 0 1.31 0; dir: alternate; dur: 1850; easing: easeInOutSine; loop: true">
+            <a-cylinder position="0 0.35 0" radius="0.22" height="0.36" segments-radial="28" color="#D94A32"></a-cylinder>
+            <a-torus position="0 0.53 0" radius="0.22" radius-tubular="0.025" rotation="90 0 0" color="#FFE2D6"></a-torus>
+            <a-torus position="0.22 0.36 0" radius="0.13" radius-tubular="0.035" rotation="0 90 0" color="#D94A32"></a-torus>
+            <a-cylinder position="-0.08 0.73 0" radius="0.018" height="0.24" color="#E0D0FF" opacity="0.75"></a-cylinder>
+            <a-cylinder position="0.08 0.76 0" radius="0.018" height="0.20" color="#E0D0FF" opacity="0.75"></a-cylinder>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0D0FF; opacity: 0.1; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="JAVA" position="0 2.8 0" align="center" color="#FF6B35" width="3"></a-text>
         </a-entity>
@@ -709,6 +799,16 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#2D1B4E"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A1028"></a-box>
+          <!-- Tipos de arquitectura: capas y servicios -->
+          <a-entity position="0 1.25 0"
+                    animation="property: position; to: 0 1.33 0; dir: alternate; dur: 2180; easing: easeInOutSine; loop: true">
+            <a-box position="0 0.12 0" width="0.72" height="0.14" depth="0.46" color="#6A0DAD"></a-box>
+            <a-box position="0 0.34 0" width="0.56" height="0.14" depth="0.38" color="#8040CC"></a-box>
+            <a-box position="0 0.56 0" width="0.38" height="0.14" depth="0.30" color="#B060FF"></a-box>
+            <a-box position="-0.25 0.76 0" width="0.18" height="0.16" depth="0.18" color="#67E8F9"></a-box>
+            <a-box position="0 0.76 0" width="0.18" height="0.16" depth="0.18" color="#FDE68A"></a-box>
+            <a-box position="0.25 0.76 0" width="0.18" height="0.16" depth="0.18" color="#FF6B9D"></a-box>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0D0FF; opacity: 0.1; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="TIPOS DE\nARQUITECTURA" position="0 2.8 0" align="center" color="#B060FF" width="3"></a-text>
         </a-entity>
@@ -716,6 +816,15 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A1028"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#2D1B4E"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A1028"></a-box>
+          <!-- Pseudocódigo: diagrama de flujo -->
+          <a-entity position="0 1.22 0"
+                    animation="property: position; to: 0 1.30 0; dir: alternate; dur: 1950; easing: easeInOutSine; loop: true">
+            <a-cylinder position="0 0.78 0" radius="0.15" height="0.08" rotation="90 0 0" segments-radial="24" color="#A7F3D0"></a-cylinder>
+            <a-box position="0 0.57 0" width="0.025" height="0.18" depth="0.025" color="#E0D0FF"></a-box>
+            <a-box position="0 0.40 0" width="0.23" height="0.23" depth="0.10" rotation="0 0 45" color="#FDE68A"></a-box>
+            <a-box position="0 0.22 0" width="0.025" height="0.15" depth="0.025" color="#E0D0FF"></a-box>
+            <a-box position="0 0.08 0" width="0.40" height="0.17" depth="0.10" color="#B060FF"></a-box>
+          </a-entity>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E0D0FF; opacity: 0.1; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="PSEUDOCÓDIGO" position="0 2.8 0" align="center" color="#B060FF" width="3"></a-text>
         </a-entity>

@@ -119,28 +119,8 @@ v 2.1489 		23.4674 		26
 v 20.5349 		17.3384 		26
 # 10 vertices
 
-g group_1_14666513
-
-usemtl color_14666513
-s 0
-
-f 33 	34 	35
-f 33 	35 	36
-f 39 	36 	38
-f 37 	38 	36
-f 37 	36 	35
-f 40 	41 	33
-f 41 	42 	33
-f 34 	33 	42
-f 35 	34 	42
-f 35 	42 	37
-f 37 	42 	41
-f 37 	41 	38
-f 40 	39 	38
-f 40 	38 	41
-f 33 	36 	39
-f 33 	39 	40
-# 16 faces
+# Pieza amarilla retirada: se conservan los vértices para no alterar
+# los índices globales de las caras que forman el emblema HTML.
 
  #end of obj_1
 
@@ -155,24 +135,7 @@ v 41.0679 		66.3726 		0
 v 41.0679 		66.3726 		26
 # 8 vertices
 
-g group_2_16704525
-
-usemtl color_16704525
-s 0
-
-f 43 	44 	45
-f 43 	45 	46
-f 47 	48 	45
-f 47 	45 	44
-f 49 	47 	43
-f 44 	43 	47
-f 48 	50 	46
-f 48 	46 	45
-f 50 	49 	43
-f 50 	43 	46
-f 49 	50 	48
-f 49 	48 	47
-# 12 faces
+# Segunda mitad de la pieza amarilla retirada.
 
  #end of obj_2
 
@@ -317,4 +280,3 @@ f 77 	87 	81
 # 40 faces
 
  #end of obj_5
-
