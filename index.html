@@ -223,7 +223,7 @@
       <!-- ============================================================
            ASSETS (imágenes de temas)
            ============================================================ -->
-      <a-assets>
+      <a-assets timeout="30000">
         <img id="img-kernel" src="img/topic_kernel_1786059512022.jpg">
         <img id="img-ram" src="img/topic_ram_1786059520855.jpg">
         <img id="img-terminal" src="img/topic_terminal_1786059528676.jpg">
@@ -240,6 +240,20 @@
         <img id="img-java" src="img/topic_java.png">
         <img id="img-tipos-arquitectura" src="img/topic_tipos_arquitectura.png">
         <img id="img-pseudocodigo" src="img/topic_pseudocodigo.png">
+
+        <!-- Modelos 3D de las vitrinas -->
+        <a-asset-item id="ram-obj" src="obj/Ram/tinker.obj" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="ram-mtl" src="obj/Ram/obj.mtl" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="terminal-obj" src="obj/Terminal/tinker.obj" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="terminal-mtl" src="obj/Terminal/obj.mtl" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="cpu-obj" src="obj/CPU/tinker.obj" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="cpu-mtl" src="obj/CPU/obj.mtl" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="html-obj" src="obj/HTML/tinker.obj" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="html-mtl" src="obj/HTML/obj.mtl" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="css-obj" src="obj/CSS/tinker.obj" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="css-mtl" src="obj/CSS/obj.mtl" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="js-obj" src="obj/JS/tinker.obj" crossorigin="anonymous"></a-asset-item>
+        <a-asset-item id="js-mtl" src="obj/JS/obj.mtl" crossorigin="anonymous"></a-asset-item>
       </a-assets>
 
       <!-- ============================================================
@@ -367,6 +381,7 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
+          <a-obj-model src="#ram-obj" mtl="#ram-mtl" position="0 1.08 -0.004" rotation="-90 0 0" scale="0.0085 0.0085 0.0085"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="MEMORIA RAM" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
@@ -374,6 +389,7 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
+          <a-obj-model src="#terminal-obj" mtl="#terminal-mtl" position="-0.022 1.08 0.006" rotation="-90 0 0" scale="0.0055 0.0055 0.0055"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="TERMINAL" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
@@ -381,6 +397,7 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#1A2A1A"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#0D1A0D"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#1A2A1A"></a-box>
+          <a-obj-model src="#cpu-obj" mtl="#cpu-mtl" position="0.315 1.08 0.230" rotation="-90 0 0" scale="0.0085 0.0085 0.0085"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #E8F4FD; opacity: 0.12; transparent: true; side: double; metalness: 0.9; roughness: 0.1"></a-box>
           <a-text value="CPU" position="0 2.8 0" align="center" color="#00FF41" width="3"></a-text>
         </a-entity>
@@ -453,6 +470,7 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
+          <a-obj-model src="#html-obj" mtl="#html-mtl" position="-0.059 1.08 0.173" rotation="-90 0 0" scale="0.009 0.009 0.009"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
           <a-text value="HTML" position="0 2.8 0" align="center" color="#FF6B35" width="3"></a-text>
         </a-entity>
@@ -460,6 +478,7 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
+          <a-obj-model src="#css-obj" mtl="#css-mtl" position="0 1.08 -0.013" rotation="-90 0 0" scale="0.012 0.012 0.012"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
           <a-text value="CSS" position="0 2.8 0" align="center" color="#4A90D9" width="3"></a-text>
         </a-entity>
@@ -467,6 +486,7 @@
           <a-box position="0 0.05 0" width="1.4" height="0.1" depth="1.4" color="#2A3545"></a-box>
           <a-box position="0 0.55 0" width="1.2" height="0.9" depth="1.2" color="#1E2838"></a-box>
           <a-box position="0 1.025 0" width="1.4" height="0.05" depth="1.4" color="#2A3545"></a-box>
+          <a-obj-model src="#js-obj" mtl="#js-mtl" position="0 1.08 -0.025" rotation="-90 0 0" scale="0.012 0.012 0.012"></a-obj-model>
           <a-box position="0 1.65 0" width="1" height="1.2" depth="1" material="color: #D0E8FF; opacity: 0.12; transparent: true; side: double; metalness: 0.95; roughness: 0.05"></a-box>
           <a-text value="JAVASCRIPT" position="0 2.8 0" align="center" color="#F0DB4F" width="3"></a-text>
         </a-entity>
