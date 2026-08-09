@@ -215,7 +215,7 @@
 
   <body>
     <a-scene
-      background="color: #080C18"
+      
       cursor="rayOrigin: mouse"
       raycaster="objects: .clickable"
     >
@@ -257,12 +257,23 @@
       </a-assets>
 
       <!-- ============================================================
+           TEXTURAS
+           ============================================================ -->
+
+        
+        <img id="textura-concreto" src="Texturas/Pared.jpg">
+        <img id="textura-pasto" src="Texturas/Pasto.jpg">
+        <img id="textura-fondo" src="Texturas/Fondo.jpg">
+
+    
+        <a-sky src="#textura-fondo"></a-sky>
+      <!-- ============================================================
            CÁMARA
            ============================================================ -->
       <a-camera
         id="main-camera"
         position="0 1.6 32"
-        camera="near: 0.05; far: 200"
+        camera="near: 0.05; far: 6000"
         wasd-controls="fly: true"
         look-controls
       ></a-camera>
@@ -272,11 +283,11 @@
            ENTORNO GLOBAL
            ============================================================ -->
       <!-- La plaza rodea la torre sin pasar por debajo del piso 1. -->
-      <a-plane rotation="-90 0 0" width="120" height="49" color="#2A2520" position="0 -0.02 35.5"></a-plane>
-      <a-plane rotation="-90 0 0" width="120" height="49" color="#2A2520" position="0 -0.02 -35.5"></a-plane>
-      <a-plane rotation="-90 0 0" width="49" height="22" color="#2A2520" position="-35.5 -0.02 0"></a-plane>
-      <a-plane rotation="-90 0 0" width="49" height="22" color="#2A2520" position="35.5 -0.02 0"></a-plane>
-      <a-plane rotation="-90 0 0" width="4" height="20" color="#3A352E" position="0 0.02 20"></a-plane>
+      <a-plane rotation="-90 0 0" width="120" height="49"  src="#textura-pasto" repeat="40 20"  position="0 -0.02 35.5"></a-plane>
+      <a-plane rotation="-90 0 0" width="120" height="49" src="#textura-pasto" repeat="40 20"  position="0 -0.02 -35.5"></a-plane>
+      <a-plane rotation="-90 0 0" width="49" height="22" src="#textura-pasto" repeat="20 10"  position="-35.5 -0.02 0"></a-plane>
+      <a-plane rotation="-90 0 0" width="49" height="22" src="#textura-pasto" repeat="20 10"  position="35.5 -0.02 0"></a-plane>
+      <a-plane rotation="-90 0 0" width="4" height="20" color="#3A352E" src="#textura-concreto" material="side: front" position="0 0.02 20"></a-plane>
 
       <!-- Faroles decorativos -->
       <a-cylinder position="-6 2 22" radius="0.08" height="4" color="#3A352E"></a-cylinder>
@@ -289,11 +300,11 @@
            ESTRUCTURA EXTERIOR DE LA TORRE
            ============================================================ -->
       <a-entity id="tower-exterior">
-        <a-plane position="0 14 10.15" rotation="0 0 0" width="20.3" height="28" color="#6B6358" material="side: front"></a-plane>
-        <a-plane position="0 14 -10.15" rotation="0 180 0" width="20.3" height="28" color="#6B6358" material="side: front"></a-plane>
-        <a-plane position="-10.15 14 0" rotation="0 -90 0" width="20.3" height="28" color="#5E5850" material="side: front"></a-plane>
-        <a-plane position="10.15 14 0" rotation="0 90 0" width="20.3" height="28" color="#5E5850" material="side: front"></a-plane>
-        <a-plane position="0 28.05 0" rotation="-90 0 0" width="21" height="21" color="#4A453E"></a-plane>
+        <a-plane position="0 14 10.15" rotation="0 0 0" width="20.3" height="28"  src="#textura-concreto" repeat="4 4" material="side: front"></a-plane>
+        <a-plane position="0 14 -10.15" rotation="0 180 0" width="20.3" height="28" src="#textura-concreto" repeat="4 4" material="side: front"></a-plane>
+        <a-plane position="-10.15 14 0" rotation="0 -90 0" width="20.3" height="28"  src="#textura-concreto" repeat="4 4" material="side: front"></a-plane>
+        <a-plane position="10.15 14 0" rotation="0 90 0" width="20.3" height="28"  src="#textura-concreto" repeat="4 4" material="side: front"></a-plane>
+        <a-plane position="0 28.05 0" rotation="-90 0 0" width="21" height="21" color="#4A453E" src="#textura-concreto" repeat="4 4" material="side: front"></a-plane>
         <a-box position="0 28.1 -10.3" width="21.5" height="0.4" depth="0.5" color="#3E3A34"></a-box>
         <a-box position="0 28.1 10.3" width="21.5" height="0.4" depth="0.5" color="#3E3A34"></a-box>
         <a-box position="-10.3 28.1 0" width="0.5" height="0.4" depth="21.5" color="#3E3A34"></a-box>
